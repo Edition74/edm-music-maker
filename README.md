@@ -11,3 +11,4 @@ Open the link on your phone or computer. Allow the microphone when you first pre
 - `src/app.html` is the whole app in one file: vanilla JavaScript and Web Audio, with no libraries.
 - `docs/` is the hosted site that GitHub Pages serves. It is built from `src/app.html`.
 - `tools/build.py` builds `docs/`. Run `python3 tools/build.py` after changing `src/app.html`. It needs Pillow for the icons.
+- Pushing a change to `docs/` on `main` publishes it: the "Publish site" workflow copies `docs/` to the `gh-pages` branch, which GitHub Pages serves.
