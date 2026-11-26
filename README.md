@@ -1,1 +1,13 @@
-# edm-music-maker
+# EDM Music Maker (proof of concept)
+
+A learning studio that takes beginners from their first beat to a finished track.
+
+**Try it:** https://edition74.github.io/edm-music-maker/
+
+Open the link on your phone or computer. Allow the microphone when you first press Record in the Voice sampler. To use it like an app, choose "Add to Home Screen" on iPhone (in Safari's Share menu) or "Install app" on Android and desktop Chrome.
+
+## How this repository is laid out
+
+- `src/app.html` is the whole app in one file: vanilla JavaScript and Web Audio, with no libraries.
+- `docs/` is the hosted site that GitHub Pages serves. It is built from `src/app.html`.
+- `tools/build.py` builds `docs/`. Run `python3 tools/build.py` after changing `src/app.html`. It needs Pillow for the icons.
