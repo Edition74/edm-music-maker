@@ -305,6 +305,9 @@ canvas.lvl{width:8px;height:100%;display:block}
 .wave-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;font-size:12.5px;color:var(--cream-dim);pointer-events:none}
 .msg{font-size:12.5px;color:var(--mustard);margin:8px 0 0;min-height:1em}
 .msg a{color:inherit;text-decoration:underline;font-weight:700}
+.roll.dim{opacity:.45}
+#vocal-head,#voice{scroll-margin-top:130px}
+.vocal-empty{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--cream-dim);background:var(--well);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .vox-knobs{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;margin-top:12px}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .modal .card{width:min(560px, 100%);max-height:calc(100vh - 32px);overflow:auto}
@@ -468,6 +471,9 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
       <div class="well roll" id="stab-grid"></div>
       <div class="sec-head" style="margin-top:16px"><h2>Melody</h2><div class="sec-r"><span class="note">One note per step &middot; an octave above the chords</span><button class="clr" data-clear="lead" aria-label="Clear melody">Clear</button></div></div>
       <div class="well roll" id="lead-grid" style="--c:var(--lead)"></div>
+      <div class="sec-head" style="margin-top:16px" id="vocal-head"><h2>Vocal</h2><div class="sec-r"><span class="note" id="vocal-note">Your recorded sample &middot; higher rows play it higher</span><button class="clr" data-clear="vocal" aria-label="Clear vocal">Clear</button></div></div>
+      <div class="vocal-empty" id="vocal-empty"><span>No sample yet. Record your voice or import a sound, then place it here.</span><button class="btn" id="vocal-go">Open Voice sampler</button></div>
+      <div class="well roll" id="vocal-grid" style="--c:var(--vox)"></div>
     </section>
     <div class="lower2" data-pane="sound">
       <section class="card" id="library" data-pane="sound">
@@ -484,11 +490,12 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
         <div class="lib-list" id="lib-list"></div>
       </section>
       <section class="card" id="voice" data-pane="sound" style="--c:var(--vox)">
-        <div class="sec-head"><h2>Voice sampler</h2><div class="sec-r"><span class="note">Record up to 6 seconds, then play it from the Voice row</span><button class="clr" data-clear="sample" aria-label="Delete voice sample">Delete sample</button></div></div>
+        <div class="sec-head"><h2>Voice sampler</h2><div class="sec-r"><span class="note">Record up to 6 seconds, then place it on the Vocal track</span><button class="clr" data-clear="sample" aria-label="Delete voice sample">Delete sample</button></div></div>
         <div class="vox-tools">
           <button class="btn recbtn" id="rec"><i></i><span>Record</span></button>
           <label class="btn filebtn">Import audio file<input type="file" id="vox-file" accept="audio/*"></label>
           <button class="btn" id="vox-play">Play sample</button>
+          <button class="btn" id="vox-add">Add to Vocal track</button>
         </div>
         <div class="wavebox"><canvas id="wave" width="1200" height="240" aria-label="Sample waveform. Drag the handles to set start and end"></canvas><div class="wave-empty" id="wave-empty">No sample yet. Record your voice or import a voice memo.</div></div>
         <p class="msg" id="vox-msg" role="status"></p>
@@ -546,12 +553,13 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
 const STEPS = 16;
 const SCALE = [0, 2, 3, 5, 7, 8, 10, 12];
 const ROW_NAMES = ['A', 'G', 'F', 'E', 'D', 'C', 'B', 'A'];
+const VOCAL_SEMIS = [12, 10, 7, 5, 3, 0, -2, -5], VOCAL_LABELS = VOCAL_SEMIS.map(x => x > 0 ? '+' + x : x === 0 ? '0' : '\u2212' + (-x));
 const BASS_ROOT = 33, STAB_ROOT = 57, LEAD_ROOT = 69;
 const DRUMS = [
   {id: 'kick', name: 'Kick', ch: 'kick'}, {id: 'clap', name: 'Clap / snare', ch: 'clap'},
-  {id: 'chat', name: 'Closed hat', ch: 'hats'}, {id: 'ohat', name: 'Open hat', ch: 'hats'}, {id: 'perc', name: 'Perc', ch: 'hats'}, {id: 'vox', name: 'Voice', ch: 'vox'}];
-const CHANNELS = [{id: 'kick', name: 'Kick'}, {id: 'clap', name: 'Clap'}, {id: 'hats', name: 'Hats'}, {id: 'bass', name: 'Bass'}, {id: 'stab', name: 'Chords'}, {id: 'lead', name: 'Melody'}, {id: 'vox', name: 'Voice'}];
-const COLOR = {kick: 'var(--kick)', clap: 'var(--clap)', chat: 'var(--hats)', ohat: 'var(--hats)', hats: 'var(--hats)', bass: 'var(--bass)', stab: 'var(--stab)', lead: 'var(--lead)', perc: 'var(--hats)', vox: 'var(--vox)'};
+  {id: 'chat', name: 'Closed hat', ch: 'hats'}, {id: 'ohat', name: 'Open hat', ch: 'hats'}, {id: 'perc', name: 'Perc', ch: 'hats'}];
+const CHANNELS = [{id: 'kick', name: 'Kick'}, {id: 'clap', name: 'Clap'}, {id: 'hats', name: 'Hats'}, {id: 'bass', name: 'Bass'}, {id: 'stab', name: 'Chords'}, {id: 'lead', name: 'Melody'}, {id: 'vox', name: 'Vocal'}];
+const COLOR = {kick: 'var(--kick)', clap: 'var(--clap)', chat: 'var(--hats)', ohat: 'var(--hats)', hats: 'var(--hats)', bass: 'var(--bass)', stab: 'var(--stab)', lead: 'var(--lead)', vocal: 'var(--vox)', perc: 'var(--hats)', vox: 'var(--vox)'};
 const PRESETS = {
   bass: {
     'Deep sub': {wave: 'sawtooth', cutoff: 420, res: 6, decay: 0.22}, 'Acid squelch': {wave: 'sawtooth', cutoff: 900, res: 17, decay: 0.15},
@@ -631,7 +639,7 @@ const z = () => Array(STEPS).fill(false);
 function defaultState() {
   return {
     v: 1, bpm: 124, swing: 0,
-    drums: {kick: z(), clap: z(), chat: z(), ohat: z(), perc: z(), vox: z()},
+    drums: {kick: z(), clap: z(), chat: z(), ohat: z(), perc: z(), vox: z()}, vocal: Array(STEPS).fill(-1),
     bass: Array(STEPS).fill(-1), stab: Array.from({length: 8}, z), lead: Array(STEPS).fill(-1), kit: 'Classic House', drumset: {...DEF_SET}, genre: '',
     vox: {start: 0, end: 1, pitch: 0, cutoff: 8000, gain: .9, reverse: false},
     synth: {bass: {...PRESETS.bass['Deep sub'], preset: 'Deep sub'}, stab: {...PRESETS.stab['Classic stab'], preset: 'Classic stab'}, lead: {...PRESETS.lead['Piano'], preset: 'Piano'}},
@@ -766,9 +774,9 @@ class Engine {
     }
     return this._vb[rev ? 1 : 0];
   }
-  vox(t, s) {
+  vox(t, s, semi = 0) {
     const v = s.vox, b = this.voxBuffer(v.reverse); if (!b) return null;
-    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), rate = Math.pow(2, v.pitch / 12);
+    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), rate = Math.pow(2, (v.pitch + semi) / 12);
     const lo = Math.min(v.start, v.end - .01), hi = Math.max(v.end, lo + .01);
     const off = (v.reverse ? 1 - hi : lo) * b.duration, len = Math.max(.02, (hi - lo) * b.duration), real = len / rate;
     src.buffer = b; src.playbackRate.value = rate; f.type = 'lowpass'; f.frequency.value = v.cutoff; f.Q.value = .7;
@@ -791,7 +799,7 @@ class Engine {
     if (d.chat[i]) this.hat(t, false);
     if (d.ohat[i]) this.hat(t, true);
     if (d.perc && d.perc[i]) this.perc(t);
-    if (d.vox && d.vox[i]) { const r = this.vox(t, s); if (r && this === rt.engine) rt.voxPlay = r; }
+    if (s.vocal && s.vocal[i] >= 0) { const r = this.vox(t, s, VOCAL_SEMIS[s.vocal[i]]); if (r && this === rt.engine) rt.voxPlay = r; }
     if (s.bass[i] >= 0) this.bass(t, noteOf(BASS_ROOT, s.bass[i]), sp * .85, s.synth.bass);
     const notes = []; for (let r = 0; r < 8; r++) if (s.stab[r][i]) notes.push(noteOf(STAB_ROOT, r));
     if (notes.length) this.stab(t, notes, s.synth.stab);
@@ -809,6 +817,8 @@ function migrate(s) {
   o.vox = Object.assign(defaultState().vox, s.vox || {}); o.master = Object.assign(defaultState().master, s.master); o.lesson = Object.assign(defaultState().lesson, s.lesson);
   if (!KITS[o.kit]) o.kit = 'Classic House';
   o.drumset = Object.assign({...DEF_SET}, s.drumset || KITS[o.kit] || {}); if (!Array.isArray(o.lead)) o.lead = Array(STEPS).fill(-1);
+  if (!Array.isArray(o.vocal)) o.vocal = Array(STEPS).fill(-1);
+  if (o.drums.vox) { o.drums.vox.forEach((on, i) => { if (on && o.vocal[i] < 0) o.vocal[i] = 5; }); o.drums.vox = Array(STEPS).fill(false); }
   return o;
 }
 try { const raw = localStorage.getItem(KEY); if (raw) state = migrate(JSON.parse(raw)); } catch (e) {}
@@ -918,6 +928,9 @@ for (const d of DRUMS) {
   b.addEventListener('keydown', e => { if (e.key === 'Enter') { audition(d.id); flash(d.id); } });
   $('#pads').appendChild(b); padEls[d.id] = b;
 }
+{ const b = document.createElement('button'); b.className = 'pad'; b.style.setProperty('--c', 'var(--vox)'); b.innerHTML = '<i></i>Vocal'; b.setAttribute('aria-label', 'Play Vocal sample');
+  b.addEventListener('pointerdown', () => { audition('vox'); flash('vox'); }); b.addEventListener('keydown', e => { if (e.key === 'Enter') { audition('vox'); flash('vox'); } });
+  $('#pads').appendChild(b); padEls.vox = b; }
 function flash(id) { const p = padEls[id]; if (!p) return; p.classList.add('hit'); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('hit'), 110); }
 
 /* ---------- Grids ---------- */
@@ -942,15 +955,15 @@ function buildGrids() {
     }));
     $('#drum-grid').appendChild(row);
   }
-  for (const which of ['bass', 'stab', 'lead']) {
+  for (const which of ['bass', 'stab', 'lead', 'vocal']) {
     const g = $(`#${which}-grid`);
     const head = document.createElement('div'); head.className = 'grid'; head.appendChild(document.createElement('span'));
     for (let i = 0; i < STEPS; i++) { const n = document.createElement('span'); n.className = 'num' + (i % 4 === 0 ? ' beat' : '') + (i < 8 ? ' h0' : ' h1'); n.textContent = i + 1; head.appendChild(n); colCells[i].push(n); }
     g.appendChild(head);
     for (let r = 0; r < 8; r++) {
       const row = document.createElement('div'); row.className = 'grid';
-      row.innerHTML = `<div class="rowlabel${r === 0 || r === 7 ? ' root' : ''}">${ROW_NAMES[r]}</div>`;
-      for (let i = 0; i < STEPS; i++) row.appendChild(mkCell(`${which}:${i}:${r}`, i, COLOR[which], `${which === 'bass' ? 'Bass' : which === 'lead' ? 'Melody' : 'Chord'} note ${ROW_NAMES[r]} step ${i + 1}`, () => {
+      row.innerHTML = which === 'vocal' ? `<div class="rowlabel${r === 5 ? ' root' : ''}">${VOCAL_LABELS[r]}</div>` : `<div class="rowlabel${r === 0 || r === 7 ? ' root' : ''}">${ROW_NAMES[r]}</div>`;
+      for (let i = 0; i < STEPS; i++) row.appendChild(mkCell(`${which}:${i}:${r}`, i, COLOR[which], which === 'vocal' ? `Vocal pitch ${VOCAL_LABELS[r]} step ${i + 1}` : `${which === 'bass' ? 'Bass' : which === 'lead' ? 'Melody' : 'Chord'} note ${ROW_NAMES[r]} step ${i + 1}`, () => {
         if (which !== 'stab') state[which][i] = state[which][i] === r ? -1 : r; else state.stab[r][i] = !state.stab[r][i];
         const on = which !== 'stab' ? state[which][i] === r : state.stab[r][i];
         if (on && !rt.playing) previewStep(which, i);
@@ -971,13 +984,14 @@ function previewStep(which, i) {
   const t = rt.ctx.currentTime + .01, sp = 60 / state.bpm / 4, e = rt.engine;
   if (which === 'bass') e.bass(t, noteOf(BASS_ROOT, state.bass[i]), sp * 1.5, state.synth.bass);
   else if (which === 'lead') e.stab(t, [noteOf(LEAD_ROOT, state.lead[i])], state.synth.lead, 'lead');
+  else if (which === 'vocal') { const r = e.vox(t, state, VOCAL_SEMIS[state.vocal[i]]); if (r) rt.voxPlay = r; }
   else { const n = []; for (let r = 0; r < 8; r++) if (state.stab[r][i]) n.push(noteOf(STAB_ROOT, r)); if (n.length) e.stab(t, n, state.synth.stab); }
 }
 function renderGrids() {
   const targets = currentTargets();
   for (const [k, b] of Object.entries(cells)) {
     const [w, iS, rS] = k.split(':'), i = +iS, r = +rS;
-    const on = (w === 'bass' || w === 'lead') ? state[w][i] === r : w === 'stab' ? state.stab[r][i] : state.drums[w][i];
+    const on = (w === 'bass' || w === 'lead' || w === 'vocal') ? state[w][i] === r : w === 'stab' ? state.stab[r][i] : state.drums[w][i];
     b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.classList.toggle('target', !on && targets.has(k));
   }
@@ -1233,15 +1247,16 @@ const EMPTY = {
   bass: () => { state.bass = defaultState().bass; },
   stab: () => { state.stab = defaultState().stab; },
   lead: () => { state.lead = defaultState().lead; },
+  vocal: () => { state.vocal = defaultState().vocal; },
 };
-const CLEAR_NAME = {drums: 'Drums', bass: 'Bass', stab: 'Chords', lead: 'Melody'};
+const CLEAR_NAME = {drums: 'Drums', bass: 'Bass', stab: 'Chords', lead: 'Melody', vocal: 'Vocal'};
 function isEmpty(k) {
   if (k === 'drums') return Object.values(state.drums).every(r => !r.some(Boolean));
   if (k === 'stab') return !state.stab.some(r => r.some(Boolean));
   if (k === 'sample') return !SAMPLE.data;
   return !state[k].some(v => v >= 0);
 }
-function refreshClear() { document.querySelectorAll('.clr[data-clear]').forEach(b => b.disabled = isEmpty(b.dataset.clear)); const all = ['drums', 'bass', 'stab', 'lead'].every(isEmpty); $('#clear').disabled = all; }
+function refreshClear() { document.querySelectorAll('.clr[data-clear]').forEach(b => b.disabled = isEmpty(b.dataset.clear)); const all = ['drums', 'bass', 'stab', 'lead', 'vocal'].every(isEmpty); $('#clear').disabled = all; renderVocalState(); }
 function clearPart(keys, label, resetLesson) {
   const before = JSON.stringify(state);
   keys.forEach(k => EMPTY[k]());
@@ -1262,7 +1277,7 @@ document.querySelectorAll('.clr[data-clear]').forEach(b => b.onclick = () => {
   clearPart([k], `${CLEAR_NAME[k]} cleared`);
 });
 $('#path').innerHTML = Array.from({length: 7}, (_, i) => `<li class="${i === 0 ? 'active' : ''}" title="Stage ${i + 1}${i ? ' (coming in the full app)' : ''}"></li>`).join('');
-$('#clear').onclick = () => clearPart(['drums', 'bass', 'stab', 'lead'], 'All grids cleared', true);
+$('#clear').onclick = () => clearPart(['drums', 'bass', 'stab', 'lead', 'vocal'], 'All grids cleared', true);
 $('#demo').onclick = () => {
   const d = defaultState();
   [0, 4, 8, 12].forEach(i => d.drums.kick[i] = true); [4, 12].forEach(i => d.drums.clap[i] = true);
@@ -1398,7 +1413,7 @@ function setSample(data, rate, name) {
   if (pk > 0) for (let i = 0; i < out.length; i++) out[i] = out[i] / pk * .9;
   SAMPLE.data = out; SAMPLE.rate = rate; SAMPLE.name = name; SAMPLE.ver++;
   state.vox.start = 0; state.vox.end = 1; storeSample(); renderVoxKnobs(); drawWave(); changed({quiet: true});
-  $('#vox-msg').textContent = `${name}: ${(out.length / rate).toFixed(1)} s loaded. Switch on steps in the Voice row, or tap the Voice pad.`;
+  $('#vox-msg').textContent = `${name}: ${(out.length / rate).toFixed(1)} s loaded. Press Add to Vocal track, or tap cells on the Vocal track.`;
 }
 async function loadBlob(blob, name) {
   ensureAudio();
@@ -1441,6 +1456,21 @@ async function startRec() {
 $('#rec').onclick = () => { if (rec) { if (rec.mr.state === 'recording') rec.mr.stop(); } else startRec(); };
 $('#vox-file').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadBlob(f, f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Imported sample'); e.target.value = ''; };
 $('#vox-play').onclick = () => audition('vox');
+function renderVocalState() {
+  const has = !!SAMPLE.data; $('#vocal-empty').hidden = has; $('#vocal-grid').classList.toggle('dim', !has);
+  $('#vocal-note').textContent = has ? `${SAMPLE.name || 'Your sample'} \u00b7 higher rows play it higher` : 'Your recorded sample \u00b7 higher rows play it higher';
+}
+function showVocal() {
+  if (isPhone()) setPane('beats');
+  setTimeout(() => $('#vocal-head').scrollIntoView({block: 'start', behavior: 'smooth'}), 60);
+}
+$('#vocal-go').onclick = () => { if (isPhone()) setPane('sound'); setTimeout(() => $('#voice').scrollIntoView({block: 'start', behavior: 'smooth'}), 60); };
+$('#vox-add').onclick = () => {
+  if (!SAMPLE.data) { toast('Record or import a sample first'); return; }
+  if (state.vocal.every(v => v < 0)) { state.vocal[0] = 5; state.vocal[8] = 5; changed(); toast('On the Vocal track, steps 1 and 9. Tap cells to move it.'); }
+  else toast('Your sample is already on the Vocal track');
+  showVocal();
+};
 const wave = $('#wave'), wctx = wave.getContext('2d');
 function drawWave(cursor) {
   const w = wave.width, h = wave.height; wctx.clearRect(0, 0, w, h);
@@ -1613,6 +1643,6 @@ let savedSkin = 'seventies'; try { savedSkin = localStorage.getItem(SKIN_KEY) ||
 setSkin(savedSkin, false);
 setPane('learn');
 try { decodeSample(JSON.parse(localStorage.getItem(SAMPLE_KEY) || 'null')); } catch (e) {}
-buildGrids(); buildMix(); renderSound(); renderLibrary(); renderVoxKnobs(); renderGrids(); renderMix(); advanceLesson(); renderCoach(); drawWave(); updateProjLabel(); refreshClear();
+buildGrids(); buildMix(); renderSound(); renderLibrary(); renderVoxKnobs(); renderGrids(); renderMix(); advanceLesson(); renderCoach(); drawWave(); updateProjLabel(); refreshClear(); renderVocalState();
 requestAnimationFrame(frame);
 </script>
