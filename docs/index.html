@@ -306,6 +306,9 @@ canvas.lvl{width:8px;height:100%;display:block}
 .msg{font-size:12.5px;color:var(--mustard);margin:8px 0 0;min-height:1em}
 .msg a{color:inherit;text-decoration:underline;font-weight:700}
 .roll.dim{opacity:.45}
+#vocal-grid .grid:nth-child(7) .cell:not(.on){box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--vox) 55%, transparent)}
+#vocal-grid .grid:nth-child(7) .rowlabel{color:var(--vox)}
+.vox-note{flex-basis:100%;margin:2px 0 0}
 #vocal-head,#voice{scroll-margin-top:130px}
 .vocal-empty{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--cream-dim);background:var(--well);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .vox-knobs{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;margin-top:12px}
@@ -471,7 +474,7 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
       <div class="well roll" id="stab-grid"></div>
       <div class="sec-head" style="margin-top:16px"><h2>Melody</h2><div class="sec-r"><span class="note">One note per step &middot; an octave above the chords</span><button class="clr" data-clear="lead" aria-label="Clear melody">Clear</button></div></div>
       <div class="well roll" id="lead-grid" style="--c:var(--lead)"></div>
-      <div class="sec-head" style="margin-top:16px" id="vocal-head"><h2>Vocal</h2><div class="sec-r"><span class="note" id="vocal-note">Your recorded sample &middot; higher rows play it higher</span><button class="clr" data-clear="vocal" aria-label="Clear vocal">Clear</button></div></div>
+      <div class="sec-head" style="margin-top:16px" id="vocal-head"><h2>Vocal</h2><div class="sec-r"><span class="note" id="vocal-note">Your recorded sample &middot; Orig row plays it as recorded</span><button class="clr" data-clear="vocal" aria-label="Clear vocal">Clear</button></div></div>
       <div class="vocal-empty" id="vocal-empty"><span>No sample yet. Record your voice or import a sound, then place it here.</span><button class="btn" id="vocal-go">Open Voice sampler</button></div>
       <div class="well roll" id="vocal-grid" style="--c:var(--vox)"></div>
     </section>
@@ -553,7 +556,7 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
 const STEPS = 16;
 const SCALE = [0, 2, 3, 5, 7, 8, 10, 12];
 const ROW_NAMES = ['A', 'G', 'F', 'E', 'D', 'C', 'B', 'A'];
-const VOCAL_SEMIS = [12, 10, 7, 5, 3, 0, -2, -5], VOCAL_LABELS = VOCAL_SEMIS.map(x => x > 0 ? '+' + x : x === 0 ? '0' : '\u2212' + (-x));
+const VOCAL_SEMIS = [12, 10, 7, 5, 3, 0, -2, -5], VOCAL_LABELS = VOCAL_SEMIS.map(x => x > 0 ? '+' + x : x === 0 ? 'Orig' : '\u2212' + (-x));
 const BASS_ROOT = 33, STAB_ROOT = 57, LEAD_ROOT = 69;
 const DRUMS = [
   {id: 'kick', name: 'Kick', ch: 'kick'}, {id: 'clap', name: 'Clap / snare', ch: 'clap'},
@@ -641,7 +644,7 @@ function defaultState() {
     v: 1, bpm: 124, swing: 0,
     drums: {kick: z(), clap: z(), chat: z(), ohat: z(), perc: z(), vox: z()}, vocal: Array(STEPS).fill(-1),
     bass: Array(STEPS).fill(-1), stab: Array.from({length: 8}, z), lead: Array(STEPS).fill(-1), kit: 'Classic House', drumset: {...DEF_SET}, genre: '',
-    vox: {start: 0, end: 1, pitch: 0, cutoff: 8000, gain: .9, reverse: false},
+    vox: {start: 0, end: 1, pitch: 0, speed: 1, cutoff: 8000, gain: .9, reverse: false, choke: false},
     synth: {bass: {...PRESETS.bass['Deep sub'], preset: 'Deep sub'}, stab: {...PRESETS.stab['Classic stab'], preset: 'Classic stab'}, lead: {...PRESETS.lead['Piano'], preset: 'Piano'}},
     mix: {
       kick: {vol: .9, pan: 0, rev: 0, dly: 0, mute: false, solo: false}, clap: {vol: .65, pan: 0, rev: .18, dly: 0, mute: false, solo: false},
@@ -653,6 +656,29 @@ function defaultState() {
 }
 
 /* ---------- Audio engine (live or offline) ---------- */
+/* Time-stretch without changing pitch (WSOLA). factor > 1 makes the sound longer. */
+function stretchAudio(x, factor, sr) {
+  const N = Math.max(256, Math.round(sr * .04) & ~1), Hs = N >> 1, tol = Math.round(sr * .006), win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  const outLen = Math.ceil(x.length * factor), y = new Float32Array(outLen + N), w = new Float32Array(outLen + N);
+  let prev = -1;
+  for (let so = 0; so < outLen; so += Hs) {
+    const nom = Math.min(Math.round(so / factor), Math.max(0, x.length - N)); let best = nom;
+    if (prev >= 0) {
+      const nat = prev + Hs; let bc = -Infinity;
+      for (let d = -tol; d <= tol; d += 2) {
+        const p = nom + d; if (p < 0 || p + N > x.length) continue;
+        let c = 0; for (let i = 0; i < Hs; i += 3) c += x[p + i] * (x[nat + i] || 0);
+        if (c > bc) { bc = c; best = p; }
+      }
+    }
+    for (let i = 0; i < N; i++) { y[so + i] += (x[best + i] || 0) * win[i]; w[so + i] += win[i]; }
+    prev = best;
+  }
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) out[i] = w[i] > 1e-3 ? y[i] / w[i] : 0;
+  return out;
+}
 class Engine {
   constructor(ctx) {
     this.ctx = ctx;
@@ -765,24 +791,31 @@ class Engine {
       const o = c.createOscillator(); o.type = p.wave; o.frequency.value = midiHz(m); o.detune.value = det; o.connect(f); o.start(t); o.stop(end);
     }
   }
-  voxBuffer(rev) {
+  voxBuffer(rev, factor = 1) {
     if (!SAMPLE.data) return null;
-    if (this._voxVer !== SAMPLE.ver) {
-      const n = SAMPLE.data.length, b = this.ctx.createBuffer(1, n, SAMPLE.rate), r = this.ctx.createBuffer(1, n, SAMPLE.rate);
-      b.getChannelData(0).set(SAMPLE.data); const rd = r.getChannelData(0); for (let i = 0; i < n; i++) rd[i] = SAMPLE.data[n - 1 - i];
-      this._vb = [b, r]; this._voxVer = SAMPLE.ver;
-    }
-    return this._vb[rev ? 1 : 0];
+    if (this._voxVer !== SAMPLE.ver) { this._vb = new Map(); this._voxVer = SAMPLE.ver; }
+    const f = Math.round(factor * 1000) / 1000, key = (rev ? 'r' : 'f') + f;
+    if (this._vb.has(key)) return this._vb.get(key);
+    let d = SAMPLE.data;
+    if (rev) { const n = d.length, r = new Float32Array(n); for (let i = 0; i < n; i++) r[i] = d[n - 1 - i]; d = r; }
+    if (Math.abs(f - 1) > .001) d = stretchAudio(d, f, SAMPLE.rate);
+    const b = this.ctx.createBuffer(1, d.length, SAMPLE.rate); b.getChannelData(0).set(d);
+    this._vb.set(key, b); return b;
+  }
+  prepVox(s) {
+    if (!SAMPLE.data || !s.vocal) return;
+    const v = s.vox, sp = v.speed || 1, rows = new Set(s.vocal.filter(r => r >= 0));
+    for (const r of rows) { const rate = Math.pow(2, (v.pitch + VOCAL_SEMIS[r]) / 12); this.voxBuffer(v.reverse, rate / sp); }
   }
   vox(t, s, semi = 0) {
-    const v = s.vox, b = this.voxBuffer(v.reverse); if (!b) return null;
-    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), rate = Math.pow(2, (v.pitch + semi) / 12);
+    const v = s.vox, rate = Math.pow(2, (v.pitch + semi) / 12), b = this.voxBuffer(v.reverse, rate / (v.speed || 1)); if (!b) return null;
+    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     const lo = Math.min(v.start, v.end - .01), hi = Math.max(v.end, lo + .01);
     const off = (v.reverse ? 1 - hi : lo) * b.duration, len = Math.max(.02, (hi - lo) * b.duration), real = len / rate;
     src.buffer = b; src.playbackRate.value = rate; f.type = 'lowpass'; f.frequency.value = v.cutoff; f.Q.value = .7;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.gain, t + .004); g.gain.setValueAtTime(v.gain, t + Math.max(.005, real - .012)); g.gain.linearRampToValueAtTime(0, t + real);
     src.connect(f); f.connect(g); g.connect(this.ch.vox.in);
-    if (this.voxGain) { try { this.voxGain.gain.cancelScheduledValues(t); this.voxGain.gain.setTargetAtTime(0, t, .004); } catch (e) {} }
+    if (v.choke && this.voxGain) { try { this.voxGain.gain.cancelScheduledValues(t); this.voxGain.gain.setTargetAtTime(0, t, .004); } catch (e) {} }
     src.start(t, off, len); src.stop(t + real + .05); this.voxGain = g;
     return {t, real};
   }
@@ -834,6 +867,7 @@ function changed(opts = {}) {
   saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); $('#saved').textContent = 'Saved on this device'; } catch (e) { $('#saved').textContent = 'Not saved (storage blocked)'; } }, 300);
   if (!opts.quiet) { renderGrids(); renderMix(); }
   advanceLesson(); renderCoach(); if (typeof refreshClear === 'function') refreshClear();
+  clearTimeout(rt.prepT); rt.prepT = setTimeout(() => { if (rt.engine) rt.engine.prepVox(state); }, 120);
 }
 
 /* ---------- Controls: knob + fader (pointer drag, wheel, keyboard) ---------- */
@@ -877,6 +911,16 @@ function makeFader(o) {
 }
 
 /* ---------- Transport ---------- */
+function resetAudio() {
+  // Phones switch to a call-style audio mode while the mic is open, which can leave playback
+  // crackly or at the wrong rate. Start a fresh audio engine once recording ends.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!rt.ctx) return;
+  const was = rt.playing; if (was) stop();
+  try { rt.ctx.close(); } catch (e) {}
+  rt.ctx = null; rt.engine = null; ensureAudio(); rt.ctx.resume();
+  if (was) start();
+}
 function ensureAudio() {
   if (rt.ctx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -1391,12 +1435,12 @@ const SAMPLE_KEY = 'edm-maker-sample', MAX_SEC = 6;
 const APP_URL = 'https://edition74.github.io/edm-music-maker/';
 function encodeSample() {
   if (!SAMPLE.data) return null;
-  const src = SAMPLE.data, ratio = SAMPLE.rate / 22050, n = Math.floor(src.length / Math.max(ratio, 1)), i16 = new Int16Array(n);
+  const src = SAMPLE.data, ratio = SAMPLE.rate / 32000, n = Math.floor(src.length / Math.max(ratio, 1)), i16 = new Int16Array(n);
   const r = Math.max(ratio, 1);
   for (let i = 0; i < n; i++) { const k0 = Math.floor(i * r), k1 = Math.max(k0 + 1, Math.floor((i + 1) * r)); let a = 0; for (let k = k0; k < k1; k++) a += src[k] || 0; i16[i] = Math.round(Math.max(-1, Math.min(1, a / (k1 - k0))) * 32767); }
   const u8 = new Uint8Array(i16.buffer); let bin = '';
   for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-  return {rate: ratio >= 1 ? 22050 : SAMPLE.rate, b64: btoa(bin), name: SAMPLE.name};
+  return {rate: ratio >= 1 ? 32000 : SAMPLE.rate, b64: btoa(bin), name: SAMPLE.name};
 }
 function decodeSample(o) {
   if (!o || !o.b64) { SAMPLE.data = null; SAMPLE.ver++; SAMPLE.name = ''; return; }
@@ -1414,6 +1458,7 @@ function setSample(data, rate, name) {
   SAMPLE.data = out; SAMPLE.rate = rate; SAMPLE.name = name; SAMPLE.ver++;
   state.vox.start = 0; state.vox.end = 1; storeSample(); renderVoxKnobs(); drawWave(); changed({quiet: true});
   $('#vox-msg').textContent = `${name}: ${(out.length / rate).toFixed(1)} s loaded. Press Add to Vocal track, or tap cells on the Vocal track.`;
+  voxHint();
 }
 async function loadBlob(blob, name) {
   ensureAudio();
@@ -1433,6 +1478,7 @@ async function startRec() {
   const msg = $('#vox-msg');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { msg.textContent = 'Recording is not available in this browser. Import a voice memo instead.'; return; }
   let stream;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
   try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
   catch (e) {
     const blocked = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
@@ -1448,7 +1494,7 @@ async function startRec() {
   }
   const chunks = [], mr = new MediaRecorder(stream);
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); clearInterval(rec && rec.timer); rec = null; setRecUI(false); await loadBlob(new Blob(chunks, {type: mr.mimeType}), 'Voice take'); };
+  mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); clearInterval(rec && rec.timer); rec = null; setRecUI(false); resetAudio(); await loadBlob(new Blob(chunks, {type: mr.mimeType}), 'Voice take'); };
   mr.start(); const t0 = performance.now();
   rec = {mr, timer: setInterval(() => { const left = Math.max(0, Math.ceil(MAX_SEC - (performance.now() - t0) / 1000)); setRecUI(true, left); if (left <= 0 && mr.state === 'recording') mr.stop(); }, 200)};
   setRecUI(true, MAX_SEC); msg.textContent = 'Recording… speak, sing or beatbox.';
@@ -1456,9 +1502,14 @@ async function startRec() {
 $('#rec').onclick = () => { if (rec) { if (rec.mr.state === 'recording') rec.mr.stop(); } else startRec(); };
 $('#vox-file').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadBlob(f, f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Imported sample'); e.target.value = ''; };
 $('#vox-play').onclick = () => audition('vox');
+function voxLen() { const v = state.vox; return SAMPLE.data ? (SAMPLE.data.length / SAMPLE.rate) * (v.end - v.start) / (v.speed || 1) : 0; }
+function voxHint() {
+  if (!SAMPLE.data) return; const len = voxLen(), bar = 60 / state.bpm * 4;
+  const m = $('#vox-msg'); if (len > bar && !state.vox.choke) m.textContent = `This sample lasts ${len.toFixed(1)} s, longer than one bar (${bar.toFixed(1)} s at ${state.bpm} BPM), so hits will overlap. Trim it with Start and End, or switch on Cut at next hit.`;
+}
 function renderVocalState() {
   const has = !!SAMPLE.data; $('#vocal-empty').hidden = has; $('#vocal-grid').classList.toggle('dim', !has);
-  $('#vocal-note').textContent = has ? `${SAMPLE.name || 'Your sample'} \u00b7 higher rows play it higher` : 'Your recorded sample \u00b7 higher rows play it higher';
+  $('#vocal-note').textContent = has ? `${SAMPLE.name || 'Your sample'} \u00b7 Orig row plays it as recorded, other rows shift the note` : 'Your recorded sample \u00b7 Orig row plays it as recorded';
 }
 function showVocal() {
   if (isPhone()) setPane('beats');
@@ -1467,7 +1518,7 @@ function showVocal() {
 $('#vocal-go').onclick = () => { if (isPhone()) setPane('sound'); setTimeout(() => $('#voice').scrollIntoView({block: 'start', behavior: 'smooth'}), 60); };
 $('#vox-add').onclick = () => {
   if (!SAMPLE.data) { toast('Record or import a sample first'); return; }
-  if (state.vocal.every(v => v < 0)) { state.vocal[0] = 5; state.vocal[8] = 5; changed(); toast('On the Vocal track, steps 1 and 9. Tap cells to move it.'); }
+  if (state.vocal.every(v => v < 0)) { state.vocal[0] = 5; changed(); toast('On the Vocal track at step 1. Tap cells to add more.'); }
   else toast('Your sample is already on the Vocal track');
   showVocal();
 };
@@ -1510,6 +1561,7 @@ function renderVoxKnobs() {
   const add = o => { const k = makeKnob({color: 'var(--vox)', ...o}); box.appendChild(k); voxSyncers.push(k.sync); };
   add({id: 'vox-start', label: 'Start', min: 0, max: 1, step: .005, get: () => v.start, set: x => { v.start = Math.min(x, v.end - .02); drawWave(); changed({quiet: true}); }, fmt: x => (x * dur).toFixed(2) + ' s'});
   add({id: 'vox-end', label: 'End', min: 0, max: 1, step: .005, get: () => v.end, set: x => { v.end = Math.max(x, v.start + .02); drawWave(); changed({quiet: true}); }, fmt: x => (x * dur).toFixed(2) + ' s'});
+  add({id: 'vox-speed', label: 'Speed', min: .5, max: 2, step: .05, get: () => v.speed || 1, set: x => { v.speed = Math.round(x * 100) / 100; changed({quiet: true}); voxHint(); }, fmt: x => x.toFixed(2) + '\u00d7'});
   add({id: 'vox-pitch', label: 'Pitch', min: -12, max: 12, step: 1, get: () => v.pitch, set: x => { v.pitch = x; changed({quiet: true}); }, fmt: x => (x > 0 ? '+' : '') + x + ' st'});
   add({id: 'vox-cutoff', label: 'Filter', min: 200, max: 12000, log: true, step: 1, get: () => v.cutoff, set: x => { v.cutoff = Math.round(x); changed({quiet: true}); }, fmt: x => x >= 11900 ? 'Open' : Math.round(x) + ' Hz'});
   add({id: 'vox-gain', label: 'Gain', min: 0, max: 1.5, step: .01, get: () => v.gain, set: x => { v.gain = x; changed({quiet: true}); }, fmt: x => x > 0 ? (20 * Math.log10(x)).toFixed(1) + ' dB' : '−∞'});
@@ -1517,6 +1569,12 @@ function renderVoxKnobs() {
   sw.innerHTML = '<span class="rk"><span>OFF</span><span>ON</span></span>Reverse';
   sw.onclick = () => { v.reverse = !v.reverse; sw.setAttribute('aria-pressed', v.reverse); drawWave(); changed({quiet: true}); audition('vox'); };
   box.appendChild(sw);
+  const ck = document.createElement('button'); ck.className = 'switch'; ck.id = 'vox-choke'; ck.setAttribute('aria-pressed', !!v.choke);
+  ck.title = 'When on, each new hit stops the one before. When off, every hit plays to the end.';
+  ck.innerHTML = '<span class="rk"><span>OFF</span><span>ON</span></span>Cut at next hit';
+  ck.onclick = () => { v.choke = !v.choke; ck.setAttribute('aria-pressed', v.choke); changed({quiet: true}); };
+  box.appendChild(ck);
+  const note = document.createElement('p'); note.className = 'note vox-note'; note.textContent = 'Plays at the speed you recorded it. Speed changes length without changing pitch; Pitch changes the note without changing speed.'; box.appendChild(note);
 }
 
 /* ---------- Projects: save, open, export, import, bounce ---------- */
