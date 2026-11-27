@@ -322,6 +322,12 @@ canvas.lvl{width:8px;height:100%;display:block}
 .vox-note{flex-basis:100%;margin:2px 0 0}
 #vocal-head,#voice{scroll-margin-top:130px}
 .vocal-empty{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--cream-dim);background:var(--well);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.mic-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 10px}
+.mic-pick{font-size:12.5px;font-weight:700}
+#mic-sel{flex:1 1 180px;min-width:0;max-width:340px}
+#mic-test[aria-pressed="true"]{background:var(--vox);color:#1b0f09}
+.miclevel{flex:1 1 120px;height:12px;border-radius:6px;background:var(--well);box-shadow:inset 0 1px 3px rgba(0,0,0,.6);overflow:hidden;min-width:100px}
+.miclevel i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--olive),var(--mustard) 70%,var(--red));transition:width .06s linear}
 .vox-knobs{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;margin-top:12px}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 .modal .card{width:min(560px, 100%);max-height:calc(100vh - 32px);overflow:auto}
@@ -522,10 +528,16 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
           <button class="btn" id="vox-play">Play sample</button>
           <button class="btn" id="vox-add">Add to Vocal track</button>
         </div>
+        <div class="mic-row">
+          <label class="mic-pick" for="mic-sel">Microphone</label>
+          <select id="mic-sel" class="sel"><option value="">Default microphone</option></select>
+          <button class="btn" id="mic-test" aria-pressed="false">Test mic</button>
+          <div class="miclevel" id="mic-level" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        </div>
         <div class="wavebox"><canvas id="wave" width="1200" height="240" aria-label="Sample waveform. Drag the handles to set start and end"></canvas><div class="wave-empty" id="wave-empty">No sample yet. Record your voice or import a voice memo.</div></div>
         <p class="msg" id="vox-msg" role="status"></p>
         <div class="vox-knobs" id="vox-knobs"></div>
-        <p class="build-foot" id="build-foot">App version 9 (27 Nov 2026)</p>
+        <p class="build-foot" id="build-foot">App version 10 (27 Nov 2026)</p>
       </section>
     </div>
     <div class="lower" data-pane="sound mix">
@@ -1372,7 +1384,7 @@ $('#demo').onclick = () => {
 };
 
 window.__edm = {
-  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '9 (27 Nov 2026)', applyProject: o => applyProject(o),
+  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '10 (27 Nov 2026)', applyProject: o => applyProject(o),
   async renderBar() {
     const sr = 44100, sp = 60 / state.bpm / 4, oc = new OfflineAudioContext(2, Math.ceil(sr * (sp * 16 + 1)), sr);
     const e = new Engine(oc); e.applyMix(state, false);
@@ -1511,27 +1523,106 @@ function setRecUI(on, left) {
   const b = $('#rec'); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? `Stop (${left}s)` : 'Record';
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+/* ---------- Microphone: pick a device, test the level, explain failures ---------- */
+const MIC_KEY = 'edm-maker-mic';
+let micId = '', micLabel = ''; try { const m = JSON.parse(localStorage.getItem(MIC_KEY) || 'null'); if (m && typeof m === 'object') { micId = m.id || ''; micLabel = m.label || ''; } else if (typeof m === 'string') micId = m; } catch (e) { try { micId = localStorage.getItem(MIC_KEY) || ''; } catch (x) {} }
+function saveMic() { try { if (micId) localStorage.setItem(MIC_KEY, JSON.stringify({id: micId, label: micLabel})); else localStorage.removeItem(MIC_KEY); } catch (e) {} }
+let micTest = null;
+function micConstraints(id) { return {audio: Object.assign({echoCancellation: false, noiseSuppression: false, autoGainControl: false}, id ? {deviceId: {exact: id}} : {})}; }
+async function listMics() {
+  const sel = $('#mic-sel'); if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { sel.disabled = true; return; }
+  let ins = []; try { ins = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch (e) {}
+  sel.textContent = '';
+  const def = document.createElement('option'); def.value = ''; def.textContent = 'Default microphone'; sel.appendChild(def);
+  let n = 0;
+  for (const d of ins) { if (!d.deviceId || d.deviceId === 'default' || d.deviceId === 'communications') continue; n++; const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || `Microphone ${n}`; sel.appendChild(o); }
+  // Some browsers change device ids between visits, so fall back to matching the device name.
+  if (micId && ![...sel.options].some(o => o.value === micId) && micLabel) { const same = ins.find(d => d.label === micLabel); if (same) { micId = same.deviceId; saveMic(); } }
+  if (micId && ![...sel.options].some(o => o.value === micId)) { if (ins.some(d => d.label)) { micId = ''; try { localStorage.removeItem(MIC_KEY); } catch (e) {} } else { const o = document.createElement('option'); o.value = micId; o.textContent = 'Your chosen microphone'; sel.appendChild(o); } }
+  sel.value = micId;
+  if (!ins.some(d => d.label) && ins.length) { const o = document.createElement('option'); o.value = '__ask'; o.textContent = 'Show all microphones…'; sel.appendChild(o); }
+}
+function micError(e) {
+  const name = e && e.name, framed = isFramed();
+  if ((name === 'NotAllowedError' || name === 'SecurityError') && framed && location.href.indexOf(APP_URL) !== 0) return {preview: true};
+  if (name === 'NotAllowedError' || name === 'SecurityError') return {t: 'The microphone is blocked for this site. In Chrome or Edge, click the icon at the left of the address bar, set Microphone to Allow, then reload. On Windows, also check Settings > Privacy & security > Microphone, and make sure microphone access and "Let desktop apps access your microphone" are both on.'};
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return {t: 'No microphone was found. Plug one in (or check it is switched on), then pick it from the Microphone list.'};
+  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') return {t: 'The microphone is busy or unavailable. Close other apps that might be using it (Teams, Zoom, Discord, another browser tab), or pick a different microphone, then try again.'};
+  if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') return {t: 'The chosen microphone is no longer connected. Pick another one from the Microphone list.'};
+  return {t: 'The microphone could not start (' + (name || 'unknown error') + '). Try another microphone from the list, or use Import audio file.'};
+}
+function showMicError(e) {
+  const msg = $('#vox-msg'), r = micError(e);
+  if (r.preview) {
+    msg.textContent = 'This preview window can’t use the microphone. Open the app version to record: ';
+    const a = document.createElement('a'); a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'open EDM Music Maker'; msg.appendChild(a);
+    msg.appendChild(document.createTextNode('. Or import a voice memo instead.'));
+  } else msg.textContent = r.t;
+}
+async function openMic() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw {name: 'Unsupported'};
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia(micConstraints(micId)); }
+  catch (e) {
+    if (micId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError' || e.name === 'NotReadableError')) {
+      // The saved device is gone or busy: fall back to the default microphone and say so.
+      stream = await navigator.mediaDevices.getUserMedia(micConstraints(''));
+      micId = ''; try { localStorage.removeItem(MIC_KEY); } catch (x) {}
+      toast('Your chosen microphone was not available, so the default one is being used');
+    } else throw e;
+  }
+  listMics();
+  const tr = stream.getAudioTracks()[0];
+  if (tr && tr.label) { const sel = $('#mic-sel'), id = tr.getSettings ? tr.getSettings().deviceId : ''; if (id && [...sel.options].some(o => o.value === id) && !micId) sel.value = ''; }
+  return stream;
+}
+function meterFor(stream) {
+  ensureAudio(); rt.ctx.resume();
+  const src = rt.ctx.createMediaStreamSource(stream), an = rt.ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  const data = new Float32Array(an.fftSize), bar = $('#mic-level i'), m = $('#mic-level');
+  let peakHold = 0, raf = 0;
+  const loop = () => { an.getFloatTimeDomainData(data); let pk = 0; for (const v of data) pk = Math.max(pk, Math.abs(v)); peakHold = Math.max(pk, peakHold * .92); const pct = Math.min(100, Math.round(Math.sqrt(peakHold) * 100)); bar.style.width = pct + '%'; m.setAttribute('aria-valuenow', pct); meter.max = Math.max(meter.max, pk); raf = requestAnimationFrame(loop); };
+  const meter = {max: 0, stop: () => { cancelAnimationFrame(raf); try { src.disconnect(); } catch (e) {} bar.style.width = '0%'; m.setAttribute('aria-valuenow', 0); }};
+  loop(); return meter;
+}
+async function stopMicTest() {
+  if (!micTest) return; const t = micTest; micTest = null;
+  clearTimeout(t.timer); t.meter.stop(); t.stream.getTracks().forEach(x => x.stop());
+  $('#mic-test').setAttribute('aria-pressed', 'false'); $('#mic-test').textContent = 'Test mic';
+  $('#vox-msg').textContent = t.meter.max > .02 ? 'Your microphone is working. Press Record when you are ready.' : 'We heard nothing from this microphone. Check it is not muted, or pick a different one from the Microphone list.';
+  resetAudio();
+}
+$('#mic-test').onclick = async () => {
+  if (micTest) return stopMicTest();
+  if (rec) return;
+  $('#vox-msg').textContent = 'Starting the microphone…';
+  let stream; try { stream = await openMic(); } catch (e) { if (e && e.name === 'Unsupported') $('#vox-msg').textContent = 'Recording is not available in this browser. Import a voice memo instead.'; else showMicError(e); return; }
+  micTest = {stream, meter: meterFor(stream), timer: setTimeout(stopMicTest, 15000)};
+  $('#mic-test').setAttribute('aria-pressed', 'true'); $('#mic-test').textContent = 'Stop test';
+  $('#vox-msg').textContent = 'Say something. The bar should move when you speak. The test stops by itself after 15 seconds.';
+};
+$('#mic-sel').onchange = async e => {
+  if (e.target.value === '__ask') { e.target.value = micId; try { const st = await navigator.mediaDevices.getUserMedia({audio: true}); st.getTracks().forEach(t => t.stop()); } catch (x) { showMicError(x); } await listMics(); return; }
+  micId = e.target.value; micLabel = micId ? e.target.selectedOptions[0].textContent : ''; saveMic();
+  const wasTesting = !!micTest; if (wasTesting) { await stopMicTest(); $('#mic-test').click(); }
+};
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => listMics());
+listMics();
 async function startRec() {
   const msg = $('#vox-msg');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { msg.textContent = 'Recording is not available in this browser. Import a voice memo instead.'; return; }
-  let stream;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}}); }
-  catch (e) {
-    const blocked = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
-    const framed = isFramed();
-    if (blocked && framed && location.href.indexOf(APP_URL) !== 0) {
-      msg.textContent = 'This preview window can’t use the microphone. Open the app version to record: ';
-      const a = document.createElement('a'); a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'open EDM Music Maker'; msg.appendChild(a);
-      msg.appendChild(document.createTextNode('. Or import a voice memo instead.'));
-    } else msg.textContent = blocked
-      ? 'Microphone permission was refused. Allow the microphone for this site in your browser settings, then press Record again. Or import a voice memo.'
-      : 'No microphone was found. Plug one in, or use Import audio file.';
-    return;
-  }
-  const chunks = [], mr = new MediaRecorder(stream);
+  if (micTest) await stopMicTest();
+  let stream; try { stream = await openMic(); } catch (e) { showMicError(e); return; }
+  const meter = meterFor(stream);
+  const chunks = []; let mr;
+  try { mr = new MediaRecorder(stream); } catch (e) { meter.stop(); stream.getTracks().forEach(t => t.stop()); msg.textContent = 'This browser could not record from the microphone. Try Chrome, Edge or Firefox, or import a voice memo.'; return; }
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  mr.onstop = async () => { stream.getTracks().forEach(t => t.stop()); clearInterval(rec && rec.timer); rec = null; setRecUI(false); resetAudio(); await loadBlob(new Blob(chunks, {type: mr.mimeType}), 'Voice take'); };
+  mr.onstop = async () => {
+    const heard = meter.max; meter.stop(); stream.getTracks().forEach(t => t.stop()); clearInterval(rec && rec.timer); rec = null; setRecUI(false); resetAudio();
+    if (heard < .01) { msg.textContent = 'That take was silent, so it was not kept. The microphone may be muted, or the wrong one is selected. Pick another from the Microphone list and press Test mic.'; return; }
+    await loadBlob(new Blob(chunks, {type: mr.mimeType || 'audio/webm'}), 'Voice take');
+  };
   mr.start(); const t0 = performance.now();
   rec = {mr, timer: setInterval(() => { const left = Math.max(0, Math.ceil(MAX_SEC - (performance.now() - t0) / 1000)); setRecUI(true, left); if (left <= 0 && mr.state === 'recording') mr.stop(); }, 200)};
   setRecUI(true, MAX_SEC); msg.textContent = 'Recording… speak, sing or beatbox.';
