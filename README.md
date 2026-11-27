@@ -12,3 +12,4 @@ Open the link on your phone or computer. Allow the microphone when you first pre
 - `docs/` is the hosted site that GitHub Pages serves. It is built from `src/app.html`.
 - `tools/build.py` builds `docs/`. Run `python3 tools/build.py` after changing `src/app.html`. It needs Pillow for the icons.
 - Pushing a change to `docs/` on `main` publishes it: the "Publish site" workflow copies `docs/` to the `gh-pages` branch, which GitHub Pages serves.
+- `tests/vocal-tempo.test.js` checks that vocals keep their recorded speed, pitch and length at any BPM. To run it: `cd tests && node vocal-tempo.test.js`. It needs Playwright and Chromium.

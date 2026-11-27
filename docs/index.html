@@ -306,6 +306,17 @@ canvas.lvl{width:8px;height:100%;display:block}
 .msg{font-size:12.5px;color:var(--mustard);margin:8px 0 0;min-height:1em}
 .msg a{color:inherit;text-decoration:underline;font-weight:700}
 .roll.dim{opacity:.45}
+.vmode{margin:0 0 8px}
+.vclip{padding:10px 12px}
+.vclip.dim canvas{opacity:.45}
+#clip-canvas{width:100%;height:76px;display:block;border-radius:8px}
+.vclip-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.vclip-start{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:600}
+.vclip-start .sel{min-width:96px}
+#clip-toggle[aria-pressed="true"]{background:var(--vox);color:#1b0f09;border-color:#1c110b}
+#clip-info{margin:8px 0 0}
+.build-foot{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin:12px 0 0;text-align:right}
+.build{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-left:8px}
 #vocal-grid .grid:nth-child(7) .cell:not(.on){box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--vox) 55%, transparent)}
 #vocal-grid .grid:nth-child(7) .rowlabel{color:var(--vox)}
 .vox-note{flex-basis:100%;margin:2px 0 0}
@@ -403,7 +414,7 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
   <button class="btn" id="proj-open">Projects</button>
   <button class="btn" id="demo"><span class="hide-xs">Load example</span><span class="show-xs">Example</span></button>
   <button class="btn" id="clear" title="Clear every grid. You can undo it.">Clear all</button>
-  <span class="saved hide-sm" id="saved">Saved on this device</span>
+  <span class="saved hide-sm" id="saved" data-build="9 (27 Nov 2026)">Saved on this device</span>
 </div>
 
 <header class="top">
@@ -476,6 +487,17 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
       <div class="well roll" id="lead-grid" style="--c:var(--lead)"></div>
       <div class="sec-head" style="margin-top:16px" id="vocal-head"><h2>Vocal</h2><div class="sec-r"><span class="note" id="vocal-note">Your recorded sample &middot; Orig row plays it as recorded</span><button class="clr" data-clear="vocal" aria-label="Clear vocal">Clear</button></div></div>
       <div class="vocal-empty" id="vocal-empty"><span>No sample yet. Record your voice or import a sound, then place it here.</span><button class="btn" id="vocal-go">Open Voice sampler</button></div>
+      <div class="vmode"><div class="seg" id="vocal-mode" role="group" aria-label="How the vocal plays">
+          <button data-mode="clip" aria-pressed="true">Clip: whole take</button><button data-mode="steps" aria-pressed="false">Steps: chop on the grid</button></div></div>
+      <div class="well vclip" id="vocal-clip" style="--c:var(--vox)">
+        <canvas id="clip-canvas" width="800" height="76" aria-label="Vocal clip on the timeline"></canvas>
+        <div class="vclip-row">
+          <button class="btn" id="clip-toggle" aria-pressed="false">Put take on track</button>
+          <label class="vclip-start">Starts at <select id="clip-step" class="sel"></select></label>
+          <label class="vclip-start">Plays <select id="clip-rep" class="sel"><option value="loop">Every time it ends</option><option value="once">Once per Play</option></select></label>
+        </div>
+        <p class="note" id="clip-info"></p>
+      </div>
       <div class="well roll" id="vocal-grid" style="--c:var(--vox)"></div>
     </section>
     <div class="lower2" data-pane="sound">
@@ -503,6 +525,7 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
         <div class="wavebox"><canvas id="wave" width="1200" height="240" aria-label="Sample waveform. Drag the handles to set start and end"></canvas><div class="wave-empty" id="wave-empty">No sample yet. Record your voice or import a voice memo.</div></div>
         <p class="msg" id="vox-msg" role="status"></p>
         <div class="vox-knobs" id="vox-knobs"></div>
+        <p class="build-foot" id="build-foot">App version 9 (27 Nov 2026)</p>
       </section>
     </div>
     <div class="lower" data-pane="sound mix">
@@ -644,7 +667,7 @@ function defaultState() {
     v: 1, bpm: 124, swing: 0,
     drums: {kick: z(), clap: z(), chat: z(), ohat: z(), perc: z(), vox: z()}, vocal: Array(STEPS).fill(-1),
     bass: Array(STEPS).fill(-1), stab: Array.from({length: 8}, z), lead: Array(STEPS).fill(-1), kit: 'Classic House', drumset: {...DEF_SET}, genre: '',
-    vox: {start: 0, end: 1, pitch: 0, speed: 1, cutoff: 8000, gain: .9, reverse: false, choke: false},
+    vox: {start: 0, end: 1, pitch: 0, speed: 1, cutoff: 8000, gain: .9, reverse: false, choke: false, mode: 'clip', clipOn: false, clipStep: 0, clipOnce: false},
     synth: {bass: {...PRESETS.bass['Deep sub'], preset: 'Deep sub'}, stab: {...PRESETS.stab['Classic stab'], preset: 'Classic stab'}, lead: {...PRESETS.lead['Piano'], preset: 'Piano'}},
     mix: {
       kick: {vol: .9, pan: 0, rev: 0, dly: 0, mute: false, solo: false}, clap: {vol: .65, pan: 0, rev: .18, dly: 0, mute: false, solo: false},
@@ -656,6 +679,9 @@ function defaultState() {
 }
 
 /* ---------- Audio engine (live or offline) ---------- */
+/* Vocal clip timing. The take's length never depends on tempo; tempo only sets how many bars it covers. */
+function voxSeconds(s) { const v = s.vox; return SAMPLE.data ? (SAMPLE.data.length / SAMPLE.rate) * Math.max(.02, v.end - v.start) / (v.speed || 1) : 0; }
+function clipBars(s) { const bar = 60 / s.bpm * 4, sp = bar / STEPS; return Math.max(1, Math.ceil((s.vox.clipStep * sp + voxSeconds(s) - .02) / bar)); }
 /* Time-stretch without changing pitch (WSOLA). factor > 1 makes the sound longer. */
 function stretchAudio(x, factor, sr) {
   const N = Math.max(256, Math.round(sr * .04) & ~1), Hs = N >> 1, tol = Math.round(sr * .006), win = new Float32Array(N);
@@ -807,7 +833,7 @@ class Engine {
     const v = s.vox, sp = v.speed || 1, rows = new Set(s.vocal.filter(r => r >= 0));
     for (const r of rows) { const rate = Math.pow(2, (v.pitch + VOCAL_SEMIS[r]) / 12); this.voxBuffer(v.reverse, rate / sp); }
   }
-  vox(t, s, semi = 0) {
+  vox(t, s, semi = 0, clip = false) {
     const v = s.vox, rate = Math.pow(2, (v.pitch + semi) / 12), b = this.voxBuffer(v.reverse, rate / (v.speed || 1)); if (!b) return null;
     const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
     const lo = Math.min(v.start, v.end - .01), hi = Math.max(v.end, lo + .01);
@@ -815,9 +841,10 @@ class Engine {
     src.buffer = b; src.playbackRate.value = rate; f.type = 'lowpass'; f.frequency.value = v.cutoff; f.Q.value = .7;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v.gain, t + .004); g.gain.setValueAtTime(v.gain, t + Math.max(.005, real - .012)); g.gain.linearRampToValueAtTime(0, t + real);
     src.connect(f); f.connect(g); g.connect(this.ch.vox.in);
-    if (v.choke && this.voxGain) { try { this.voxGain.gain.cancelScheduledValues(t); this.voxGain.gain.setTargetAtTime(0, t, .004); } catch (e) {} }
+    if (!clip && v.choke && this.voxGain) { try { this.voxGain.gain.cancelScheduledValues(t); this.voxGain.gain.setTargetAtTime(0, t, .004); } catch (e) {} }
     src.start(t, off, len); src.stop(t + real + .05); this.voxGain = g;
-    return {t, real};
+    this.voxLive = (this.voxLive || []).filter(x => x._end > t); g._end = t + real; this.voxLive.push(g);
+    return {t, real, rate, bufDur: b.duration};
   }
   duck(t) {
     for (const id of ['bass', 'stab', 'lead']) {
@@ -825,14 +852,22 @@ class Engine {
       gp.cancelScheduledValues(t); gp.setValueAtTime(1, t); gp.linearRampToValueAtTime(.15, t + .006); gp.setTargetAtTime(1, t + .02, .07);
     }
   }
-  playStep(s, i, t, sp) {
+  stopVox(t) {
+    t = t || this.ctx.currentTime;
+    for (const g of this.voxLive || []) { try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .01); } catch (e) {} }
+    this.voxLive = [];
+  }
+  playStep(s, i, t, sp, bar = 0) {
     const d = s.drums;
     if (d.kick[i]) { this.kick(t); if (s.master.sidechain) this.duck(t); }
     if (d.clap[i]) this.clap(t);
     if (d.chat[i]) this.hat(t, false);
     if (d.ohat[i]) this.hat(t, true);
     if (d.perc && d.perc[i]) this.perc(t);
-    if (s.vocal && s.vocal[i] >= 0) { const r = this.vox(t, s, VOCAL_SEMIS[s.vocal[i]]); if (r && this === rt.engine) rt.voxPlay = r; }
+    if (s.vox.mode === 'clip') {
+      // Clip mode: the whole take plays at its recorded speed. Tempo only decides how many bars it spans.
+      if (bar >= 0 && s.vox.clipOn && i === s.vox.clipStep && (s.vox.clipOnce ? bar === 0 : bar % clipBars(s) === 0)) { const r = this.vox(t, s, 0, true); if (r && this === rt.engine) rt.voxPlay = r; }
+    } else if (s.vocal && s.vocal[i] >= 0) { const r = this.vox(t, s, VOCAL_SEMIS[s.vocal[i]]); if (r && this === rt.engine) rt.voxPlay = r; }
     if (s.bass[i] >= 0) this.bass(t, noteOf(BASS_ROOT, s.bass[i]), sp * .85, s.synth.bass);
     const notes = []; for (let r = 0; r < 8; r++) if (s.stab[r][i]) notes.push(noteOf(STAB_ROOT, r));
     if (notes.length) this.stab(t, notes, s.synth.stab);
@@ -851,6 +886,7 @@ function migrate(s) {
   if (!KITS[o.kit]) o.kit = 'Classic House';
   o.drumset = Object.assign({...DEF_SET}, s.drumset || KITS[o.kit] || {}); if (!Array.isArray(o.lead)) o.lead = Array(STEPS).fill(-1);
   if (!Array.isArray(o.vocal)) o.vocal = Array(STEPS).fill(-1);
+  if (!s.vox || !s.vox.mode) { o.vox.mode = 'clip'; o.vox.clipOn = o.vocal.some(v => v >= 0) || (s.drums && s.drums.vox && s.drums.vox.some(Boolean)); o.vox.clipStep = 0; }
   if (o.drums.vox) { o.drums.vox.forEach((on, i) => { if (on && o.vocal[i] < 0) o.vocal[i] = 5; }); o.drums.vox = Array(STEPS).fill(false); }
   return o;
 }
@@ -929,22 +965,22 @@ function ensureAudio() {
 function start() {
   if (rt.playing) return;
   ensureAudio(); rt.ctx.resume();
-  rt.step = 0; rt.next = rt.ctx.currentTime + .06; rt.queue = []; rt.playing = true;
+  rt.step = 0; rt.bar = 0; rt.next = rt.ctx.currentTime + .06; rt.queue = []; rt.playing = true;
   tick(); rt.timer = setInterval(tick, 25);
   $('#play').classList.add('on'); $('#play').setAttribute('aria-pressed', 'true');
   changed({quiet: true});
 }
 function stop() {
-  clearInterval(rt.timer); rt.playing = false; rt.queue = []; setNow(-1);
+  clearInterval(rt.timer); rt.playing = false; rt.queue = []; setNow(-1); if (rt.engine) rt.engine.stopVox(); rt.voxPlay = null; drawClip();
   $('#play').classList.remove('on'); $('#play').setAttribute('aria-pressed', 'false');
 }
 function tick() {
   const sp = 60 / state.bpm / 4;
   while (rt.next < rt.ctx.currentTime + .12) {
     const t = rt.next + (rt.step % 2 ? state.swing / 100 * sp * .5 : 0);
-    rt.engine.playStep(state, rt.step, t, sp);
-    rt.queue.push({step: rt.step, t});
-    rt.next += sp; rt.step = (rt.step + 1) % STEPS;
+    rt.engine.playStep(state, rt.step, t, sp, rt.bar);
+    rt.queue.push({step: rt.step, bar: rt.bar, t});
+    rt.next += sp; rt.step = (rt.step + 1) % STEPS; if (rt.step === 0) rt.bar++;
   }
 }
 $('#play').addEventListener('click', start);
@@ -1091,8 +1127,8 @@ function drawVU(rms) {
 }
 function frame() {
   if (rt.playing && rt.ctx) {
-    let s = null; while (rt.queue.length && rt.queue[0].t <= rt.ctx.currentTime) s = rt.queue.shift().step;
-    if (s !== null) { setNow(s); for (const d of DRUMS) if (state.drums[d.id][s]) flash(d.id); }
+    let s = null; while (rt.queue.length && rt.queue[0].t <= rt.ctx.currentTime) { const q = rt.queue.shift(); s = q.step; rt.nowBar = q.bar; }
+    if (s !== null) { setNow(s); drawClip(); for (const d of DRUMS) if (state.drums[d.id][s]) flash(d.id); }
   }
   let peak = 0, sum = 0;
   if (rt.engine) { rt.engine.analyser.getFloatTimeDomainData(buf); for (const v of buf) { peak = Math.max(peak, Math.abs(v)); sum += v * v; } }
@@ -1291,13 +1327,14 @@ const EMPTY = {
   bass: () => { state.bass = defaultState().bass; },
   stab: () => { state.stab = defaultState().stab; },
   lead: () => { state.lead = defaultState().lead; },
-  vocal: () => { state.vocal = defaultState().vocal; },
+  vocal: () => { state.vocal = defaultState().vocal; state.vox.clipOn = false; },
 };
 const CLEAR_NAME = {drums: 'Drums', bass: 'Bass', stab: 'Chords', lead: 'Melody', vocal: 'Vocal'};
 function isEmpty(k) {
   if (k === 'drums') return Object.values(state.drums).every(r => !r.some(Boolean));
   if (k === 'stab') return !state.stab.some(r => r.some(Boolean));
   if (k === 'sample') return !SAMPLE.data;
+  if (k === 'vocal') return !state.vox.clipOn && !state.vocal.some(v => v >= 0);
   return !state[k].some(v => v >= 0);
 }
 function refreshClear() { document.querySelectorAll('.clr[data-clear]').forEach(b => b.disabled = isEmpty(b.dataset.clear)); const all = ['drums', 'bass', 'stab', 'lead', 'vocal'].every(isEmpty); $('#clear').disabled = all; renderVocalState(); }
@@ -1335,7 +1372,7 @@ $('#demo').onclick = () => {
 };
 
 window.__edm = {
-  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), applyProject: o => applyProject(o),
+  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '9 (27 Nov 2026)', applyProject: o => applyProject(o),
   async renderBar() {
     const sr = 44100, sp = 60 / state.bpm / 4, oc = new OfflineAudioContext(2, Math.ceil(sr * (sp * 16 + 1)), sr);
     const e = new Engine(oc); e.applyMix(state, false);
@@ -1419,7 +1456,7 @@ function genreState(n, withPattern) {
 function previewGenre(n) {
   const {e} = aud(); stop();
   const s = genreState(n, true), sp = 60 / s.bpm / 4, t0 = rt.ctx.currentTime + .05, keep = e.dset; e.dset = s.drumset;
-  for (let i = 0; i < STEPS; i++) e.playStep(s, i, t0 + i * sp + (i % 2 ? s.swing / 100 * sp * .5 : 0), sp);
+  for (let i = 0; i < STEPS; i++) e.playStep(s, i, t0 + i * sp + (i % 2 ? s.swing / 100 * sp * .5 : 0), sp, -1);
   e.dset = keep; toast(`Previewing ${n} at ${s.bpm} BPM`);
 }
 function useGenre(n, withPattern) {
@@ -1457,7 +1494,7 @@ function setSample(data, rate, name) {
   if (pk > 0) for (let i = 0; i < out.length; i++) out[i] = out[i] / pk * .9;
   SAMPLE.data = out; SAMPLE.rate = rate; SAMPLE.name = name; SAMPLE.ver++;
   state.vox.start = 0; state.vox.end = 1; storeSample(); renderVoxKnobs(); drawWave(); changed({quiet: true});
-  $('#vox-msg').textContent = `${name}: ${(out.length / rate).toFixed(1)} s loaded. Press Add to Vocal track, or tap cells on the Vocal track.`;
+  $('#vox-msg').textContent = `${name}: ${(out.length / rate).toFixed(1)} s loaded. Press Add to Vocal track to put it in your song.`;
   voxHint();
 }
 async function loadBlob(blob, name) {
@@ -1505,11 +1542,60 @@ $('#vox-play').onclick = () => audition('vox');
 function voxLen() { const v = state.vox; return SAMPLE.data ? (SAMPLE.data.length / SAMPLE.rate) * (v.end - v.start) / (v.speed || 1) : 0; }
 function voxHint() {
   if (!SAMPLE.data) return; const len = voxLen(), bar = 60 / state.bpm * 4;
-  const m = $('#vox-msg'); if (len > bar && !state.vox.choke) m.textContent = `This sample lasts ${len.toFixed(1)} s, longer than one bar (${bar.toFixed(1)} s at ${state.bpm} BPM), so hits will overlap. Trim it with Start and End, or switch on Cut at next hit.`;
+  const m = $('#vox-msg'); if (state.vox.mode === 'steps' && len > bar && !state.vox.choke) m.textContent = `This sample lasts ${len.toFixed(1)} s, longer than one bar (${bar.toFixed(1)} s at ${state.bpm} BPM), so hits will overlap. Trim it with Start and End, or switch on Cut at next hit.`;
 }
+const clipCanvas = $('#clip-canvas'), cctx = clipCanvas.getContext('2d');
+for (let i = 0; i < STEPS; i++) { const o = document.createElement('option'); o.value = i; o.textContent = 'Beat ' + (Math.floor(i / 4) + 1) + (i % 4 ? '.' + (i % 4 + 1) : ''); $('#clip-step').appendChild(o); }
+function drawClip() {
+  if (!clipCanvas) return;
+  const k = window.devicePixelRatio || 1, cw = clipCanvas.clientWidth; if (!cw) return;
+  if (clipCanvas.width !== Math.round(cw * k)) { clipCanvas.width = Math.round(cw * k); clipCanvas.height = Math.round(76 * k); }
+  const W = clipCanvas.width, H = clipCanvas.height, v = state.vox; cctx.clearRect(0, 0, W, H);
+  const has = !!SAMPLE.data, bars = has ? clipBars(state) : 1, bar = 60 / state.bpm * 4, total = bars * bar;
+  cctx.fillStyle = PAL['--well'] || '#1d130d'; cctx.fillRect(0, 0, W, H);
+  cctx.font = `600 ${11 * k}px ` + (getComputedStyle(document.body).fontFamily || 'sans-serif'); cctx.textBaseline = 'top';
+  for (let b = 0; b < bars; b++) {
+    const x = b / bars * W; cctx.fillStyle = PAL['--cream'] || '#f3e2c2'; cctx.globalAlpha = .5; cctx.fillRect(x, 0, 2, H); cctx.globalAlpha = .7; cctx.fillText('Bar ' + (b + 1), x + 5 * k, 3 * k);
+    for (let q = 1; q < 4; q++) { cctx.globalAlpha = .15; cctx.fillRect(x + q / 4 * W / bars, 16 * k, k, H - 16 * k); }
+  }
+  cctx.globalAlpha = 1;
+  if (has) {
+    const x0 = v.clipStep * bar / STEPS / total * W, w = Math.min(W - x0, voxSeconds(state) / total * W), y0 = 18 * k, h = H - 22 * k;
+    cctx.globalAlpha = v.clipOn ? 1 : .35; cctx.fillStyle = PAL['--vox'] || '#e58f6b'; cctx.globalAlpha *= .28; cctx.fillRect(x0, y0, w, h); cctx.globalAlpha = v.clipOn ? 1 : .35;
+    const d = SAMPLE.data, a0 = Math.floor(v.start * d.length), a1 = Math.floor(v.end * d.length), n = Math.max(1, Math.floor(w));
+    cctx.strokeStyle = PAL['--vox'] || '#e58f6b'; cctx.lineWidth = Math.max(1, k); cctx.beginPath();
+    for (let px = 0; px < n; px++) {
+      let i0 = a0 + Math.floor(px / n * (a1 - a0)), i1 = a0 + Math.floor((px + 1) / n * (a1 - a0)); if (v.reverse) { const r0 = a1 - (i1 - a0), r1 = a1 - (i0 - a0); i0 = r0; i1 = r1; }
+      let pk = 0; for (let k = i0; k < i1; k += 4) pk = Math.max(pk, Math.abs(d[k] || 0));
+      cctx.moveTo(x0 + px, y0 + h / 2 - pk * h / 2); cctx.lineTo(x0 + px, y0 + h / 2 + pk * h / 2);
+    }
+    cctx.stroke(); cctx.globalAlpha = 1;
+  }
+  if (rt.playing && rt.now >= 0 && has) { const pos = ((rt.nowBar || 0) % bars * STEPS + rt.now) / (bars * STEPS) * W; cctx.fillStyle = PAL['--cream'] || '#fff'; cctx.fillRect(pos, 0, 2 * k, H); }
+  const info = $('#clip-info');
+  if (!has) info.textContent = 'Record or import a take first.';
+  else {
+    const sec = voxSeconds(state);
+    info.textContent = `Your take lasts ${sec.toFixed(1)} s and always plays at the speed you recorded it` + ((v.speed || 1) !== 1 ? ` (Speed ${(v.speed).toFixed(2)}\u00d7)` : '') + `. At ${state.bpm} BPM it spans ${bars} bar${bars > 1 ? 's' : ''}. ` + (v.clipOnce ? 'It plays once each time you press Play.' : `It starts again every ${bars} bar${bars > 1 ? 's' : ''}.`) + ` Changing the tempo never speeds it up or slows it down.`;
+  }
+}
+if ('ResizeObserver' in window) new ResizeObserver(() => drawClip()).observe(clipCanvas);
+function renderVocalMode() {
+  const m = state.vox.mode;
+  document.querySelectorAll('#vocal-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'));
+  $('#vocal-clip').hidden = m !== 'clip'; $('#vocal-grid').hidden = m === 'clip';
+  $('#clip-toggle').setAttribute('aria-pressed', !!state.vox.clipOn); $('#clip-toggle').textContent = state.vox.clipOn ? 'On the track' : 'Put take on track';
+  $('#clip-toggle').disabled = !SAMPLE.data; $('#clip-step').value = state.vox.clipStep; $('#clip-rep').value = state.vox.clipOnce ? 'once' : 'loop'; $('#vocal-clip').classList.toggle('dim', !SAMPLE.data);
+  drawClip();
+}
+document.querySelectorAll('#vocal-mode button').forEach(b => b.onclick = () => { if (rt.engine) rt.engine.stopVox(); state.vox.mode = b.dataset.mode; changed(); });
+$('#clip-toggle').onclick = () => { state.vox.clipOn = !state.vox.clipOn; if (!state.vox.clipOn && rt.engine) rt.engine.stopVox(); changed(); };
+$('#clip-step').onchange = e => { state.vox.clipStep = +e.target.value; changed(); };
+$('#clip-rep').onchange = e => { state.vox.clipOnce = e.target.value === 'once'; changed(); };
 function renderVocalState() {
+  if (typeof renderVocalMode === 'function') renderVocalMode();
   const has = !!SAMPLE.data; $('#vocal-empty').hidden = has; $('#vocal-grid').classList.toggle('dim', !has);
-  $('#vocal-note').textContent = has ? `${SAMPLE.name || 'Your sample'} \u00b7 Orig row plays it as recorded, other rows shift the note` : 'Your recorded sample \u00b7 Orig row plays it as recorded';
+  $('#vocal-note').textContent = has ? (state.vox.mode === 'clip' ? `${SAMPLE.name || 'Your take'} \u00b7 plays in full at recorded speed` : `${SAMPLE.name || 'Your sample'} \u00b7 Orig row plays it as recorded, other rows shift the note`) : 'Your recorded sample \u00b7 Orig row plays it as recorded';
 }
 function showVocal() {
   if (isPhone()) setPane('beats');
@@ -1518,12 +1604,16 @@ function showVocal() {
 $('#vocal-go').onclick = () => { if (isPhone()) setPane('sound'); setTimeout(() => $('#voice').scrollIntoView({block: 'start', behavior: 'smooth'}), 60); };
 $('#vox-add').onclick = () => {
   if (!SAMPLE.data) { toast('Record or import a sample first'); return; }
-  if (state.vocal.every(v => v < 0)) { state.vocal[0] = 5; changed(); toast('On the Vocal track at step 1. Tap cells to add more.'); }
+  if (state.vox.mode === 'clip') {
+    if (!state.vox.clipOn) { state.vox.clipOn = true; changed(); toast('Your take is on the Vocal track. It plays in full at the speed you recorded it.'); }
+    else toast('Your take is already on the Vocal track');
+  } else if (state.vocal.every(v => v < 0)) { state.vocal[0] = 5; changed(); toast('On the Vocal track at step 1. Tap cells to add more.'); }
   else toast('Your sample is already on the Vocal track');
   showVocal();
 };
 const wave = $('#wave'), wctx = wave.getContext('2d');
 function drawWave(cursor) {
+  if (cursor === undefined && typeof drawClip === 'function') try { drawClip(); } catch (e) {}
   const w = wave.width, h = wave.height; wctx.clearRect(0, 0, w, h);
   $('#wave-empty').hidden = !!SAMPLE.data;
   if (!SAMPLE.data) return;
@@ -1704,4 +1794,4 @@ try { decodeSample(JSON.parse(localStorage.getItem(SAMPLE_KEY) || 'null')); } ca
 buildGrids(); buildMix(); renderSound(); renderLibrary(); renderVoxKnobs(); renderGrids(); renderMix(); advanceLesson(); renderCoach(); drawWave(); updateProjLabel(); refreshClear(); renderVocalState();
 requestAnimationFrame(frame);
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script></body></html>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){let r=!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(r)return;r=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{}))}</script></body></html>

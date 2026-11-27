@@ -14,7 +14,9 @@ head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
   '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
   '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EDM Maker">'
   '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body>')
-sw_reg = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>")
+sw_reg = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:'){"
+  "let r=!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(r)return;r=true;location.reload()});"
+  "addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{}))}</script>")
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(head + src + sw_reg + '</body></html>')
 json.dump({"name": "EDM Music Maker", "short_name": "EDM Maker", "start_url": "./", "scope": "./", "display": "standalone",
   "orientation": "any", "background_color": "#2a1a12", "theme_color": "#2a1a12",
@@ -29,7 +31,8 @@ self.addEventListener('install', e => {{ self.skipWaiting(); e.waitUntil(caches.
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {{
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => {{ if (r.ok && (r.type === 'basic' || r.type === 'cors')) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }})
+  const fresh = e.request.mode === 'navigate' || new URL(e.request.url).origin === location.origin;
+  e.respondWith(fetch(e.request, fresh ? {{cache: 'no-cache'}} : undefined).then(r => {{ if (r.ok && (r.type === 'basic' || r.type === 'cors')) {{ const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }} return r; }})
     .catch(() => caches.match(e.request).then(m => m || caches.match('./'))));
 }});
 """)
