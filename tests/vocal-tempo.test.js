@@ -47,7 +47,7 @@ console.log('stop clears live voices',await p.evaluate(()=>{start();return new P
 // clear + undo
 await p.click('.clr[data-clear="vocal"]');const c=await p.evaluate(()=>__edm.state.vox.clipOn);await p.click('.toast-undo');console.log('clear',c,'undo',await p.evaluate(()=>__edm.state.vox.clipOn));
 // migrated old save keeps a clip on
-await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(__edm.state));delete s.vox.mode;s.vox.clipOn=undefined;s.vocal[0]=5;localStorage.setItem('edm-maker-poc-v1',JSON.stringify(s));});await p.reload();await p.waitForTimeout(400);
+await p.evaluate(()=>{const s={v:1,bpm:124,swing:0,drums:{kick:Array(16).fill(false)},vocal:Array(16).fill(-1),vox:{}};s.vocal[0]=5;/* a version 10 save */localStorage.setItem('edm-maker-poc-v1',JSON.stringify(s));});await p.reload();await p.waitForTimeout(400);
 console.log('migrated',await p.evaluate(()=>JSON.stringify({m:__edm.state.vox.mode,on:__edm.state.vox.clipOn})));
 await p.evaluate(()=>{setBpm(124);document.querySelector('#vocal-head').scrollIntoView()});await p.screenshot({path:'m-desk-clip.png'});
 await p.evaluate(()=>setBpm(70));await p.screenshot({path:'m-desk-clip70.png'});
