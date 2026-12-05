@@ -16,7 +16,7 @@ await p.goto(url);await p.evaluate(v=>{localStorage.clear();localStorage.setItem
 let r=await p.evaluate(()=>({v:__edm.state.v,n:__edm.state.patterns.length,kick:__edm.P().drums.kick.filter(Boolean).length,bass:__edm.P().bass[0],bpm:__edm.state.bpm,idx:__edm.state.lesson.idx,mix:Object.keys(__edm.state.mix).length}));
 ok(r.v===2&&r.n===1&&r.kick===4&&r.bass===7&&r.bpm===126&&r.idx===3&&r.mix===9,'v10 save migrates to patterns: '+JSON.stringify(r));
 await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('11'),'version label shows 11');
+ok((await p.textContent('#build-foot')).includes('12'),'version label shows 12');
 // --- example: 2 patterns + radio edit
 await p.click('#demo');await p.waitForTimeout(300);
 r=await p.evaluate(()=>({n:__edm.state.patterns.length,bars:__edm.state.patterns.map(x=>x.bars),secs:__edm.state.song.sections.map(x=>x.type+x.bars+':'+x.pat),total:__edm.songBars(),mode:__edm.state.mode}));

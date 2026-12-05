@@ -176,9 +176,54 @@ h3{font-size:13.5px;font-weight:700;margin:0}
 .tabs button[aria-selected="true"]{background:linear-gradient(#f3e2c2,#d8c4a0);color:var(--espresso)}
 
 /* Keyboard */
-.keys{position:relative;height:96px;margin-top:12px;display:grid;grid-template-columns:repeat(8, 1fr);gap:3px;padding:6px;background:var(--well);border-radius:9px}
-.wk{border:0;border-radius:0 0 6px 6px;background:linear-gradient(#fbf1dc,#e9d6b1);box-shadow:inset 0 -4px 0 #cdb58c;color:var(--espresso);font-family:var(--mono);font-size:10.5px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
-.bk{position:absolute;top:6px;width:calc((100% - 12px) / 8 * .6);height:56%;border:0;border-radius:0 0 5px 5px;background:linear-gradient(#3b2418,#21140d);box-shadow:inset 0 -3px 0 #120a06;transform:translateX(-50%);opacity:.75}
+.keys{position:relative;height:96px;margin-top:12px;display:grid;grid-template-columns:repeat(var(--w, 8), 1fr);gap:3px;padding:6px;background:var(--well);border-radius:9px;touch-action:none;user-select:none;-webkit-user-select:none}
+.keys.big{height:170px}
+.wk{border:0;border-radius:0 0 6px 6px;background:linear-gradient(#fbf1dc,#e9d6b1);box-shadow:inset 0 -4px 0 #cdb58c;color:var(--espresso);font-family:var(--mono);font-size:10.5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding:0 0 6px;min-width:0;overflow:hidden}
+.wk kbd,.bk kbd{font-family:var(--mono);font-size:9.5px;opacity:.6;border:0;background:none;padding:0;color:var(--espresso);display:block;min-height:12px;line-height:12px}
+.bk kbd{color:var(--cream);position:absolute;bottom:5px;left:0;right:0;text-align:center}
+.keys.drums .wk{font-family:var(--body);font-weight:700;font-size:11px}
+.keys.drums .wk span{writing-mode:horizontal-tb;max-width:100%;padding:0 2px;line-height:1.1;text-align:center}
+.wk:disabled{opacity:.35}
+.bk{position:absolute;top:6px;width:calc((100% - 12px) / var(--w, 8) * .6);height:56%;border:0;border-radius:0 0 5px 5px;background:linear-gradient(#3b2418,#21140d);box-shadow:inset 0 -3px 0 #120a06;transform:translateX(-50%);opacity:.9;padding:0}
+.bk.off{background:repeating-linear-gradient(135deg,#4a3224 0 4px,#3a271c 4px 8px);box-shadow:inset 0 -2px 0 #120a06;cursor:not-allowed}
+.bk.off kbd{opacity:.3}
+/* Keyboard card */
+.kc-top,.kc-tools,.kc-rec{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.kc-tools{margin-top:10px}
+.kc-target,.kc-sound,.kc-oct{display:flex;align-items:center;gap:8px}
+.kc-target .seg button[aria-pressed="true"]{background:var(--c);color:var(--espresso);border-color:#000}
+.kc-sound b{font-size:14px}
+.kc-oct output{font-family:var(--mono);min-width:22px;text-align:center}
+.kc-rec{margin-top:12px}
+.kc-rec .note{flex:1 1 260px}
+#kb-midi.on{background:var(--olive);color:var(--espresso)}
+.linkish{background:none;border:0;color:var(--mustard);text-decoration:underline;font-weight:700;padding:4px}
+/* Sound browser */
+.dest{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:6px;margin-top:4px}
+.dest button{border:1px solid #000;border-radius:9px;background:var(--well);padding:8px 10px;text-align:left;color:var(--cream);box-shadow:inset 3px 0 0 var(--c);min-width:0}
+.dest button b{display:block;font-size:13px}
+.dest button span{display:block;font-size:11.5px;color:var(--cream-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dest button[aria-selected="true"]{background:var(--c);color:var(--espresso);box-shadow:0 2px 0 #000}
+.dest button[aria-selected="true"] span{color:var(--espresso);opacity:.8}
+.lib-purpose{font-size:13px;margin:10px 0 8px;line-height:1.45}
+.lib-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lib-tools input{flex:1 1 180px;min-height:36px}
+.swap{display:flex;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.chip{border:1px solid #000;border-radius:999px;background:var(--walnut);color:var(--cream-dim);font-size:11.5px;font-weight:700;padding:3px 10px;min-height:26px}
+.chip[aria-pressed="true"],.chip.on{background:var(--mustard);color:var(--espresso)}
+.simil{font-size:12.5px}
+.lib-txt{min-width:0}
+.tagl{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tagl i{font-style:normal;font-size:10.5px;border:1px solid rgba(189,169,138,.35);border-radius:999px;padding:0 6px;color:var(--cream-dim)}
+.lib-use.ghost{background:none;border-color:rgba(189,169,138,.35)}
+.lib-sel{min-height:36px;font-size:12px}
+.lib-empty{font-size:13px;color:var(--cream-dim);padding:12px 4px}
+/* Sound designer extras */
+.samp-root{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.samp-none{margin:10px 0}
+.sd-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid rgba(107,64,37,.6)}
+.sd-actions input{flex:1 1 140px;min-height:36px}
 .wk.down,.wk:active{background:linear-gradient(#f2c88a,#e7b52c);box-shadow:inset 0 -1px 0 #b98d1c}
 .bk.down,.bk:active{background:#6b4025}
 
@@ -504,7 +549,9 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--well);border:1px s
 }
 @media (max-width: 560px){
   :root{--label:44px}
-  #lib-tabs{display:grid;grid-template-columns:repeat(5,auto);justify-content:stretch} #lib-tabs button{padding:6px 4px;font-size:11.5px;letter-spacing:0}
+  .dest{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .keys.big{height:150px}
+  .kc-tools{gap:8px}
   .brand b{font-size:20px}
   .rowlabel span{display:none}
   .roll .rowlabel{padding-right:2px}
@@ -663,7 +710,7 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--well);border:1px s
         </div>
       </div>
       <div class="pads" id="pads"></div>
-      <p class="note keyhint hide-sm">Keyboard: <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>B</kbd> play the drums, <kbd>A</kbd> to <kbd>K</kbd> play notes on the instrument chosen in Sound. Press the red Record button to capture what you play.</p>
+      <p class="note keyhint hide-sm">Keyboard: <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>B</kbd> play the drums, <kbd>A</kbd> to <kbd>L</kbd> play notes on the track chosen on the Keyboard (in Sound). Press the red Record button to write what you play, or Capture afterwards.</p>
       <div class="well">
         <div class="grid" id="steps-num"></div>
         <div id="drum-grid"></div>
@@ -689,18 +736,37 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--well);border:1px s
       </div>
       <div class="well roll" id="vocal-grid" style="--c:var(--vox)"></div>
     </section>
+    <section class="card keycard" id="keycard" data-pane="sound">
+      <div class="sec-head"><h2>Keyboard</h2>
+        <div class="sec-r"><span class="note hide-sm">Play with the mouse, touch, your computer keys or a MIDI keyboard</span></div>
+      </div>
+      <div class="kc-top">
+        <div class="kc-target"><span class="lbl">Play on</span><div class="seg" id="kb-target" role="group" aria-label="Which track the keyboard plays"></div></div>
+        <div class="kc-sound"><span class="lbl">Sound</span><b id="kb-sound"></b><button class="linkish" id="kb-change">Change</button></div>
+      </div>
+      <div class="kc-tools">
+        <div class="kc-oct"><span class="lbl">Octave</span><button class="clr" id="kb-oct-down" aria-label="Octave down">&minus;</button><output id="kb-oct">0</output><button class="clr" id="kb-oct-up" aria-label="Octave up">+</button></div>
+        <button class="switch" id="kb-scale" aria-pressed="true" title="Grey out notes that are not in A minor, so nothing sounds wrong"><span class="rk"><span>OFF</span><span>ON</span></span>Only A minor notes</button>
+        <button class="switch" id="kb-chord" aria-pressed="false" title="Each key plays a three-note chord from the scale"><span class="rk"><span>OFF</span><span>ON</span></span>Chord per key</button>
+        <button class="btn" id="kb-midi">Connect MIDI keyboard</button>
+      </div>
+      <div class="keys big" id="keys" aria-label="Keyboard, A minor"></div>
+      <div class="kc-rec">
+        <button class="btn recbtn" id="kb-rec" aria-pressed="false"><i></i><span>Record into pattern</span></button>
+        <button class="btn" id="kb-capture" disabled>Capture what I played</button>
+        <span class="note" id="kb-help">Notes you play land on the Bass roll in Beats, snapped to the nearest step.</span>
+      </div>
+    </section>
     <div class="lower2" data-pane="sound">
       <section class="card" id="library" data-pane="sound">
-        <div class="sec-head"><h2>Sound library</h2>
-          <div class="tabs" role="tablist" id="lib-tabs">
-            <button role="tab" data-lib="genres" aria-selected="true">Genres</button>
-            <button role="tab" data-lib="drums" aria-selected="false">Drums</button>
-            <button role="tab" data-lib="bass" aria-selected="false">Bass</button>
-            <button role="tab" data-lib="stab" aria-selected="false">Chords</button>
-            <button role="tab" data-lib="lead" aria-selected="false">Melody</button>
-          </div>
+        <div class="sec-head"><h2>Sound browser</h2><span class="note">1 Pick a track &middot; 2 Listen &middot; 3 Load</span></div>
+        <div class="dest" id="lib-tabs" role="tablist" aria-label="Which track to find sounds for"></div>
+        <p class="lib-purpose" id="lib-purpose"></p>
+        <div class="lib-tools">
+          <input type="search" id="lib-search" class="sel" placeholder="Search sounds, e.g. warm, acid, 808" aria-label="Search sounds">
+          <div class="swap" id="lib-swap"><button class="clr" id="lib-prev" aria-label="Load the previous sound">&#9664; Prev</button><button class="clr" id="lib-next" aria-label="Load the next sound">Next &#9654;</button></div>
         </div>
-        <p class="note">Press play on a sound to hear it, then Use to put it in your track.</p>
+        <div class="chips" id="lib-tags" role="group" aria-label="Filter by tag"></div>
         <div class="lib-list" id="lib-list"></div>
       </section>
       <section class="card" id="voice" data-pane="sound" style="--c:var(--vox)">
@@ -727,12 +793,12 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--well);border:1px s
         </div>
         <div class="vox-knobs" id="vox-knobs"></div>
         <div id="takes-wrap" hidden><h3 class="lib-h">Your takes</h3><ul class="takes" id="takes"></ul></div>
-        <p class="build-foot" id="build-foot">App version 11 (1 Dec 2026)</p>
+        <p class="build-foot" id="build-foot">App version 12 (5 Dec 2026)</p>
       </section>
     </div>
     <div class="lower" data-pane="sound mix">
       <section class="card" id="sound" data-pane="sound">
-        <div class="sec-head"><h2>Sound</h2>
+        <div class="sec-head"><h2>Sound designer</h2>
           <div class="tabs" role="tablist">
             <button role="tab" data-synth="bass" aria-selected="true">Bass</button>
             <button role="tab" data-synth="stab" aria-selected="false">Chords</button>
@@ -1020,6 +1086,7 @@ class Engine {
   }
   drum(slot) { const n = (this.dset || DEF_SET)[slot]; return DRUM_SOUNDS[slot][n] || DRUM_SOUNDS[slot][DEF_SET[slot]]; }
   kick(t) {
+    if (this.drumSample('kick', t, this.ch.kick.in)) return;
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), k = this.drum('kick');
     o.frequency.setValueAtTime(k.f[0], t); o.frequency.exponentialRampToValueAtTime(k.f[1], t + .12);
     g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + k.d);
@@ -1033,6 +1100,7 @@ class Engine {
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + d + .05); return g;
   }
   perc(t) {
+    if (this.drumSample('perc', t, this.ch.hats.in, .8)) return;
     const p = this.drum('perc'), dest = this.ch.hats.in;
     if (p.type === 'tone') this.tone(t, p.f[0], p.f[1], p.d, .7, dest);
     else if (p.type === 'bell') { this.tone(t, p.f[0], p.f[0], p.d, .22, dest, 'square'); this.tone(t, p.f[1], p.f[1], p.d, .18, dest, 'square'); }
@@ -1046,7 +1114,8 @@ class Engine {
     return g;
   }
   clap(t, dest) {
-    const k = this.drum('snare'); dest = dest || this.ch.clap.in;
+    dest = dest || this.ch.clap.in; if (this.drumSample('snare', t, dest, .9)) return;
+    const k = this.drum('snare');
     if (k.type === 'snare') { this.tone(t, k.tone, k.tone * .7, .12, .55, dest, 'triangle'); this.noiseHit(t, 'highpass', k.f, .7, k.d, dest); return; }
     if (k.type === 'rim') { this.tone(t, k.f, k.f * .9, k.d, .5, dest, 'square'); this.noiseHit(t, 'bandpass', 3000, .3, .02, dest, 2); return; }
     if (k.type === 'brush') { const g = this.noiseHit(t, 'highpass', k.f, .35, k.d, dest); g.gain.setValueAtTime(.05, t); g.gain.linearRampToValueAtTime(.35, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + k.d); return; }
@@ -1059,6 +1128,7 @@ class Engine {
   }
   hat(t, open) {
     if (this.openHat) { try { this.openHat.gain.cancelScheduledValues(t); this.openHat.gain.setTargetAtTime(0, t, .005); } catch (e) {} this.openHat = null; }
+    if (this.drumSample('hat', t, this.ch.hats.in, open ? .8 : .6)) return;
     const h = this.drum('hat');
     const g = this.noiseHit(t, 'highpass', h.f, open ? .45 : .5, open ? h.o : h.c, this.ch.hats.in);
     if (open) this.openHat = g;
@@ -1069,22 +1139,50 @@ class Engine {
     const ws = this.ctx.createWaveShaper(); ws.curve = this._sh[key]; ws.oversample = '2x'; return ws;
   }
   chain(f, g, p) { if (p.drive > 0) { const ws = this.shaper(p.drive), trim = this.ctx.createGain(); trim.gain.value = 1 - p.drive * .45; f.connect(ws); ws.connect(trim); trim.connect(g); } else f.connect(g); }
-  bass(t, midi, dur, p) {
+  /* Sampler instrument (like Simpler or Soundtrap's Sampler): a take played across the keys, repitched from its root note. */
+  sampNote(t, midi, dur, p, dest, lvl = .8) {
+    const take = TAKES.get(p.take), b = this.takeBuffer(take, 1); if (!b) return;
+    const c = this.ctx, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), at = Math.max(.003, p.attack || 0);
+    const rate = Math.pow(2, (midi - (p.root || 60)) / 12), real = b.duration / rate, hold = Math.min(real, dur === undefined ? p.decay * 3 + .05 : dur), end = Math.min(real, hold + Math.max(.03, p.decay * .5));
+    src.buffer = b; src.playbackRate.value = rate; f.type = 'lowpass'; f.frequency.value = p.cutoff || 8000; f.Q.value = Math.min(p.res || 0, 12) * .6 + .5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + at); g.gain.setValueAtTime(lvl, t + Math.max(at, hold)); g.gain.linearRampToValueAtTime(0, t + Math.max(at + .01, end));
+    src.connect(f); this.chain(f, g, p); g.connect(dest); src.start(t); src.stop(t + end + .05);
+  }
+  /* A drum slot can hold one of your samples ("take:<id>") instead of a synthesised drum. */
+  drumSample(slot, t, dest, lvl = 1) {
+    const n = (this.dset || DEF_SET)[slot]; if (!n || !n.startsWith('take:')) return false;
+    const b = this.takeBuffer(TAKES.get(n.slice(5)), 1); if (!b) return true;
+    const c = this.ctx, src = c.createBufferSource(), g = c.createGain(), len = Math.min(b.duration, 4);
+    src.buffer = b; g.gain.setValueAtTime(lvl, t); g.gain.setValueAtTime(lvl, t + len - .01); g.gain.linearRampToValueAtTime(0, t + len);
+    src.connect(g); g.connect(dest); src.start(t, 0, len); src.stop(t + len + .05); return true;
+  }
+  /* A held key: notes sound until the key is let go. Returns a handle with release(). */
+  live(target, midi, vel = 1) {
+    const c = this.ctx, t = c.currentTime + .005, gate = c.createGain(), p = state.synth[target];
+    gate.gain.value = .4 + .6 * vel; gate.connect(this.ch[target].in);
+    if (target === 'bass') this.bass(t, midi, 6, p, gate); else this.stab(t, Array.isArray(midi) ? midi : [midi], p, target, gate, 6);
+    return {release: () => { const n = c.currentTime; gate.gain.cancelScheduledValues(n); gate.gain.setTargetAtTime(0, n, .06); setTimeout(() => { try { gate.disconnect(); } catch (e) {} }, 1500); }};
+  }
+  bass(t, midi, dur, p, dest) {
+    if (p.kind === 'sample') { this.sampNote(t, midi, dur, p, dest || this.ch.bass.in, .9); return; }
     const c = this.ctx, o = c.createOscillator(), sub = c.createOscillator(), sg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain(), at = p.attack || .005;
     o.type = p.wave; o.frequency.value = midiHz(midi); sub.type = 'sine'; sub.frequency.value = midiHz(midi - 12); sg.gain.value = .45;
     f.type = 'lowpass'; f.Q.value = p.res;
     f.frequency.setValueAtTime(Math.min(p.cutoff * 3.5, 14000), t); f.frequency.exponentialRampToValueAtTime(p.cutoff, t + Math.max(.03, p.decay * .8));
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55, t + at); g.gain.setTargetAtTime(.22, t + at, p.decay / 2);
     g.gain.setTargetAtTime(0, t + Math.max(dur, at), .015);
-    o.connect(f); sub.connect(sg); sg.connect(g); this.chain(f, g, p); g.connect(this.ch.bass.in);
+    o.connect(f); sub.connect(sg); sg.connect(g); this.chain(f, g, p); g.connect(dest || this.ch.bass.in);
     o.start(t); sub.start(t); o.stop(t + dur + .15); sub.stop(t + dur + .15);
   }
-  stab(t, midis, p, chId = 'stab') {
-    const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain(), lvl = .32 / Math.sqrt(midis.length), at = p.attack || .004, end = t + at + p.decay * 3 + .1;
+  stab(t, midis, p, chId = 'stab', dest, hold) {
+    if (p.kind === 'sample') { for (const m of midis) this.sampNote(t, m, hold, p, dest || this.ch[chId].in, .8 / Math.sqrt(midis.length)); return; }
+    const c = this.ctx, f = c.createBiquadFilter(), g = c.createGain(), lvl = .32 / Math.sqrt(midis.length), at = p.attack || .004, end = t + at + p.decay * 3 + .1 + (hold || 0);
     f.type = 'lowpass'; f.Q.value = p.res;
     f.frequency.setValueAtTime(Math.min(p.cutoff * 2, 14000), t); f.frequency.exponentialRampToValueAtTime(p.cutoff, t + Math.max(.12, at));
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + at); g.gain.setTargetAtTime(0, t + at, p.decay / 2.5);
-    this.chain(f, g, p); g.connect(this.ch[chId].in);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + at);
+    // A held key on a long sound (decay of a second or more) sustains until it is let go; short sounds stay plucky.
+    if (hold && p.decay >= 1) g.gain.setTargetAtTime(lvl * .7, t + at, p.decay / 2.5); else g.gain.setTargetAtTime(0, t + at, p.decay / 2.5);
+    this.chain(f, g, p); g.connect(dest || this.ch[chId].in);
     for (const m of midis) for (const det of [-7, 7]) {
       const o = c.createOscillator(); o.type = p.wave; o.frequency.value = midiHz(m); o.detune.value = det; o.connect(f); o.start(t); o.stop(end);
     }
@@ -1582,43 +1680,251 @@ function frame() {
   requestAnimationFrame(frame);
 }
 
-/* ---------- Sound panel ---------- */
+/* ---------- Sound designer: a synth, or a sampler that plays one of your recordings across the keys ---------- */
+const TRACK_NAME = {bass: 'Bass', stab: 'Chords', lead: 'Melody', drums: 'Drums'};
+const ROOTS = {bass: BASS_ROOT, stab: STAB_ROOT, lead: LEAD_ROOT};
+const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const noteName = m => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+const soundName = id => { const p = state.synth[id]; return p.preset || p.name || (p.kind === 'sample' ? 'Sampler' : 'Custom sound'); };
+const drumLabel = n => n && n.startsWith('take:') ? ((TAKES.get(n.slice(5)) || {}).name || 'Missing sample') : n;
+const SYNTH_BASE = {wave: 'sawtooth', cutoff: 1000, res: 0, decay: .3, attack: 0, drive: 0, kind: 'synth', take: '', root: 0, name: ''};
+rt.lastSynth = {};
+/* Find the note a recording is playing (autocorrelation on its loudest moment). Returns a MIDI note or null. */
+function detectPitch(d, sr) {
+  const N = 2048, H = N >> 1; if (!d || d.length < N) return null;
+  let best = 0, bi = 0; for (let i = 0; i + N <= Math.min(d.length, sr * 2); i += H) { let s = 0; for (let j = 0; j < N; j += 4) s += d[i + j] * d[i + j]; if (s > best) { best = s; bi = i; } }
+  const x = d.subarray(bi, bi + N), minL = Math.max(2, Math.floor(sr / 1500)), maxL = Math.min(H - 1, Math.floor(sr / 50)), c = new Float32Array(maxL + 2);
+  let e0 = 0; for (let j = 0; j < H; j++) e0 += x[j] * x[j]; if (e0 < 1e-6) return null;
+  let mx = 0; for (let L = minL; L <= maxL + 1; L++) { let s = 0, e = 0; for (let j = 0; j < H; j++) { s += x[j] * x[j + L]; e += x[j + L] * x[j + L]; } c[L] = s / Math.sqrt(e0 * e + 1e-12); if (L <= maxL) mx = Math.max(mx, c[L]); }
+  if (mx < .5) return null;
+  for (let L = minL + 1; L <= maxL; L++) if (c[L] >= .9 * mx && c[L] >= c[L - 1] && c[L] >= c[L + 1]) {
+    const a = c[L - 1], b = c[L], g = c[L + 1], sh = (a - g) / (2 * (a - 2 * b + g) || 1), f = sr / (L + sh);
+    return 69 + 12 * Math.log2(f / 440);
+  }
+  return null;
+}
+function rootOf(take) { if (!take) return {root: 60, found: false}; if (take._root === undefined) { const m = detectPitch(take.data, take.rate); take._root = m === null ? null : Math.round(m); } return take._root === null ? {root: 60, found: false} : {root: take._root, found: true}; }
+function samplerFor(id, take) { const r = rootOf(take); return {...SYNTH_BASE, ...(rt.lastSynth[id] || {}), kind: 'sample', take: take.id, root: r.root, cutoff: 9000, res: 0, attack: 0, decay: .6, drive: 0, preset: '', name: take.name}; }
+function setSynth(id, params, name, preset) { state.synth[id] = Object.assign({...SYNTH_BASE}, params, {preset: preset || '', name: preset ? '' : (name || params.name || '')}); }
 function renderSound() {
-  const id = rt.synthTab, p = state.synth[id], col = COLOR[id];
+  const id = rt.synthTab, p = state.synth[id], col = COLOR[id], isS = p.kind === 'sample';
   document.querySelectorAll('#sound [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.synth === id ? 'true' : 'false'));
   const waves = [['sawtooth', 'Saw'], ['square', 'Square'], ['triangle', 'Triangle'], ['sine', 'Sine']];
+  const takes = [...TAKES.values()].sort((a, b) => b.created - a.created), r = isS ? rootOf(TAKES.get(p.take)) : null;
+  const roots = Array.from({length: 61}, (_, k) => 24 + k);
   const body = $('#sound-body'); body.style.setProperty('--c', col);
   body.innerHTML = `
-    <div class="srow"><label for="preset-sel">Preset</label><select id="preset-sel" class="sel">${p.preset ? '' : '<option value="">Custom</option>'}${Object.keys(PRESETS[id]).map(n => `<option${p.preset === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
-    <div class="srow"><span>Waveform</span><div class="seg" id="waves">${waves.map(([w, n]) => `<button data-w="${w}" aria-pressed="${p.wave === w}">${n}</button>`).join('')}</div></div>
+    <div class="srow"><span>Source</span><div class="seg" id="src-seg" role="group" aria-label="Sound source"><button data-src="synth" aria-pressed="${!isS}">Synth</button><button data-src="sample" aria-pressed="${isS}">Sampler: your recording</button></div></div>
+    ${isS ? (takes.length ? `
+    <div class="srow"><label for="samp-take">Sample</label><select id="samp-take" class="sel">${takes.map(t => `<option value="${t.id}"${t.id === p.take ? ' selected' : ''}></option>`).join('')}</select></div>
+    <div class="srow"><label for="samp-root">Its note</label><div class="samp-root"><select id="samp-root" class="sel">${roots.map(m => `<option value="${m}"${m === p.root ? ' selected' : ''}>${noteName(m)}</option>`).join('')}</select><span class="note" id="samp-det">${r.found ? `We heard ${noteName(r.root)}, so the keys play in tune` : 'No clear note, so we used C4. Change it if keys sound out of tune'}</span></div></div>` :
+    `<p class="note samp-none">No recordings yet. Record or import one in the Recorder, or press <b>Save as sample</b> below to turn a synth sound into one.</p>`) : `
+    <div class="srow"><label for="preset-sel">Preset</label><select id="preset-sel" class="sel">${p.preset ? '' : `<option value="">${p.name ? 'My sound: ' + esc(p.name) : 'Custom'}</option>`}${Object.keys(PRESETS[id]).map(n => `<option${p.preset === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="srow"><span>Waveform</span><div class="seg" id="waves">${waves.map(([w, n]) => `<button data-w="${w}" aria-pressed="${p.wave === w}">${n}</button>`).join('')}</div></div>`}
     <div class="srow" style="grid-template-columns:1fr"><div class="knobs" id="sound-knobs"></div>
-    <p class="why" id="why">Drag a knob up or down, use the mouse wheel, or focus it and use the arrow keys.</p></div>
-    <div class="keys" id="keys" aria-label="Keyboard, A minor"></div>`;
-  const touched = () => { if (id === 'bass') state.lesson.flags.bassTweaked = true; if (p.preset) { p.preset = ''; const sel = $('#preset-sel'); if (sel && !sel.querySelector('option[value=""]')) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Custom'; sel.prepend(o); } sel.value = ''; } };
-  const why = {cutoff: 'Cutoff: a filter that removes highs. Down is deep and round, up is bright and cutting.', res: 'Resonance: boosts the frequencies right at the cutoff. High values give the squelchy acid sound.', decay: 'Decay: how fast each note fades. Short is plucky, long sustains.'};
+    <p class="why" id="why">Drag a knob up or down, use the mouse wheel, or focus it and use the arrow keys. Play the Keyboard to hear changes.</p></div>
+    <div class="sd-actions">
+      <button class="btn" id="sd-random">Surprise me</button>
+      <input id="sd-name" class="sel" maxlength="40" placeholder="Name your sound" aria-label="Name for your sound" value="${esc(p.name || '')}">
+      <button class="btn" id="sd-save">Save to My sounds</button>
+      <button class="btn" id="sd-resample" title="Records one note of this sound as audio, so it can go on a drum pad, the Vocal track or the song">Save as sample</button>
+    </div>`;
+  if (isS && takes.length) document.querySelectorAll('#samp-take option').forEach((o, k) => o.textContent = takes[k].name);
+  const touched = () => { if (id === 'bass') state.lesson.flags.bassTweaked = true; if (p.preset) { p.preset = ''; const sel = $('#preset-sel'); if (sel && !sel.querySelector('option[value=""]')) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Custom'; sel.prepend(o); } if (sel) sel.value = ''; } renderKeyInfo(); };
+  const why = {cutoff: 'Cutoff: a filter that removes highs. Down is deep and round, up is bright and cutting.', res: 'Resonance: boosts the frequencies right at the cutoff. High values give the squelchy acid sound.', decay: isS ? 'Length: how long each note rings after it starts.' : 'Decay: how fast each note fades. Short is plucky, long sustains while you hold a key.',
+    attack: 'Attack: how fast a note fades in. Zero is instant and punchy; slow attacks swell in like strings or pads.', drive: 'Drive: overdrive. A little adds warmth and grit; a lot sounds distorted.'};
   const kn = $('#sound-knobs');
   const add = (o) => { const k = makeKnob({color: col, ...o}); kn.appendChild(k); k.querySelector('.knob').addEventListener('focus', () => $('#why').textContent = why[o.key]); k.querySelector('.knob').addEventListener('pointerdown', () => $('#why').textContent = why[o.key]); return k; };
-  const ks = [
-    add({id: 'knob-cutoff', key: 'cutoff', label: 'Cutoff', min: 80, max: 8000, log: true, step: 1, get: () => p.cutoff, set: v => { p.cutoff = Math.round(v); touched(); changed({quiet: true}); }, fmt: v => Math.round(v) + ' Hz'}),
-    add({id: 'knob-res', key: 'res', label: 'Resonance', min: 0, max: 18, step: .5, get: () => p.res, set: v => { p.res = v; touched(); changed({quiet: true}); }, fmt: v => v.toFixed(1)}),
-    add({id: 'knob-decay', key: 'decay', label: 'Decay', min: .05, max: 1, step: .01, get: () => p.decay, set: v => { p.decay = v; touched(); changed({quiet: true}); }, fmt: v => v.toFixed(2) + ' s'})];
-  $('#preset-sel').onchange = e => { const n = e.target.value; if (!n) return; Object.assign(p, {attack: 0, drive: 0}, PRESETS[id][n], {preset: n}); if (id === 'bass') state.lesson.flags.bassTweaked = true; renderSound(); renderLibrary(); changed({quiet: true}); };
-  $('#waves').onclick = e => { const w = e.target.dataset.w; if (!w) return; p.wave = w; touched(); document.querySelectorAll('#waves button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)); changed({quiet: true}); };
-  // keyboard: one octave A to A; in A minor every white key is in the scale
-  const keys = $('#keys'), whites = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'A'], wSemi = [0, 2, 3, 5, 7, 8, 10, 12];
-  whites.forEach((n, j) => { const b = document.createElement('button'); b.className = 'wk'; b.textContent = n; b.setAttribute('aria-label', `Play ${n}`); bindKey(b, wSemi[j], 7 - j); keys.appendChild(b); });
-  [[1, 1, 'A sharp'], [4, 3, 'C sharp'], [6, 4, 'D sharp'], [9, 6, 'F sharp'], [11, 7, 'G sharp']].forEach(([semi, pos, n]) => {
-    const b = document.createElement('button'); b.className = 'bk'; b.style.left = `calc(6px + (100% - 12px) / 8 * ${pos})`; b.setAttribute('aria-label', `Play ${n} (not in A minor)`); b.title = 'Not in A minor'; bindKey(b, semi); keys.appendChild(b);
-  });
+  const setK = (k, v) => { p[k] = v; touched(); changed({quiet: true}); };
+  add({id: 'knob-cutoff', key: 'cutoff', label: 'Cutoff', min: 80, max: isS ? 12000 : 8000, log: true, step: 1, get: () => p.cutoff, set: v => setK('cutoff', Math.round(v)), fmt: v => Math.round(v) + ' Hz'});
+  if (!isS) add({id: 'knob-res', key: 'res', label: 'Resonance', min: 0, max: 18, step: .5, get: () => p.res, set: v => setK('res', v), fmt: v => v.toFixed(1)});
+  add({id: 'knob-attack', key: 'attack', label: 'Attack', min: 0, max: 1.5, step: .01, get: () => p.attack || 0, set: v => setK('attack', v), fmt: v => v.toFixed(2) + ' s'});
+  add({id: 'knob-decay', key: 'decay', label: isS ? 'Length' : 'Decay', min: .05, max: isS ? 3 : 2, step: .01, get: () => p.decay, set: v => setK('decay', v), fmt: v => v.toFixed(2) + ' s'});
+  add({id: 'knob-drive', key: 'drive', label: 'Drive', min: 0, max: 1, step: .01, get: () => p.drive || 0, set: v => setK('drive', v), fmt: v => Math.round(v * 100) + '%'});
+  $('#src-seg').onclick = e => {
+    const src = e.target.dataset.src; if (!src || (src === 'sample') === isS) return;
+    if (src === 'sample') { rt.lastSynth[id] = {...p}; const t = TAKES.get(SAMPLE.id) || takes[0]; if (t) { setSynth(id, samplerFor(id, t)); toast(`${TRACK_NAME[id]} now plays "${t.name}" across the keys`); } else { state.synth[id].kind = 'sample'; state.synth[id].take = ''; } }
+    else { const back = rt.lastSynth[id]; if (back && back.kind !== 'sample') state.synth[id] = back; else { const n = Object.keys(PRESETS[id])[0]; setSynth(id, PRESETS[id][n], '', n); } }
+    renderSound(); renderLibrary(); renderKeyInfo(); changed({quiet: true});
+  };
+  if (isS && takes.length) {
+    $('#samp-take').onchange = e => { const t = TAKES.get(e.target.value); if (!t) return; setSynth(id, samplerFor(id, t)); renderSound(); renderKeyInfo(); changed({quiet: true}); };
+    $('#samp-root').onchange = e => { p.root = +e.target.value; $('#samp-det').textContent = 'Set by you'; changed({quiet: true}); };
+  }
+  if (!isS) {
+    $('#preset-sel').onchange = e => { const n = e.target.value; if (!n) return; setSynth(id, PRESETS[id][n], '', n); if (id === 'bass') state.lesson.flags.bassTweaked = true; renderSound(); renderLibrary(); renderKeyInfo(); changed({quiet: true}); };
+    $('#waves').onclick = e => { const w = e.target.dataset.w; if (!w) return; p.wave = w; touched(); document.querySelectorAll('#waves button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === w)); changed({quiet: true}); };
+  }
+  $('#sd-random').onclick = () => surprise(id);
+  $('#sd-save').onclick = () => { const n = $('#sd-name').value.trim(); if (!n) { $('#sd-name').focus(); toast('Give your sound a name first'); return; } saveMySound(id, n); };
+  $('#sd-name').onkeydown = e => { if (e.key === 'Enter') $('#sd-save').click(); };
+  $('#sd-resample').onclick = () => resample(id);
   applyFocus();
 }
-function bindKey(b, semi, row) {
-  const play = () => { ensureAudio(); rt.ctx.resume(); const t = rt.ctx.currentTime + .01, e = rt.engine;
-    if (rt.synthTab === 'bass') e.bass(t, BASS_ROOT + semi, .35, state.synth.bass); else if (rt.synthTab === 'lead') e.stab(t, [LEAD_ROOT + semi], state.synth.lead, 'lead'); else e.stab(t, [STAB_ROOT + semi], state.synth.stab);
-    b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 150); if (row !== undefined) recordHit('note', rt.synthTab, row); };
-  b.addEventListener('pointerdown', play); b.addEventListener('keydown', e => { if (e.key === 'Enter') play(); });
+function surprise(id) {
+  const R = (a, b) => a + Math.random() * (b - a), L = (a, b) => a * Math.pow(b / a, Math.random()), pick = a => a[Math.floor(Math.random() * a.length)];
+  const p = {wave: pick(['sawtooth', 'square', 'triangle', 'sine']), cutoff: Math.round(id === 'bass' ? L(180, 2200) : L(500, 7000)), res: +(Math.random() < .3 ? R(6, 15) : R(0, 5)).toFixed(1),
+    decay: +(id === 'bass' ? R(.1, .6) : Math.random() < .3 ? R(1, 1.8) : R(.12, .8)).toFixed(2), attack: id !== 'bass' && Math.random() < .3 ? +R(.05, .4).toFixed(2) : 0, drive: Math.random() < .3 ? +R(.2, .6).toFixed(2) : 0};
+  setSynth(id, p, ''); renderSound(); renderLibrary(); renderKeyInfo(); changed({quiet: true});
+  const {e, t0, sp} = aud(); playPhrase(e, id, state.synth[id], t0, sp);
+  toast('New sound. Press Surprise me again, or save it if you like it');
 }
-document.querySelectorAll('#sound [role=tab]').forEach(b => b.onclick = () => { rt.synthTab = b.dataset.synth; renderSound(); });
+/* ---------- My sounds: sounds you save, kept in this browser for every project ---------- */
+const MYS_KEY = 'edm-maker-mysounds';
+let MYS = []; try { MYS = JSON.parse(localStorage.getItem(MYS_KEY) || '[]'); if (!Array.isArray(MYS)) MYS = []; } catch (e) { MYS = []; }
+function storeMys() { try { localStorage.setItem(MYS_KEY, JSON.stringify(MYS)); } catch (e) { toast('This browser would not save your sound'); } }
+function saveMySound(id, name) {
+  const p = state.synth[id]; p.name = name; p.preset = '';
+  const params = {...p}; delete params.preset;
+  const old = MYS.find(m => m.name.toLowerCase() === name.toLowerCase() && m.target === id);
+  if (old) { old.params = params; old.created = Date.now(); } else MYS.unshift({id: newId('m'), name, target: id, params, created: Date.now()});
+  storeMys(); state.lesson.flags.savedSound = true; renderSound(); renderLibrary(); renderKeyInfo(); changed({quiet: true});
+  toast(`"${name}" saved. Find it in the Sound browser under My sounds`);
+}
+/* Resampling: record one note (or chord) of the current sound as audio, so it becomes a sample. */
+async function resample(id) {
+  const sr = 32000, p = JSON.parse(JSON.stringify(state.synth[id])), chord = rt.kbChord && id !== 'bass', root = ROOTS[id] + (rt.kbOct[id] || 0) * 12;
+  if (p.kind === 'sample' && !TAKES.get(p.take)) { toast('Pick a recording first'); return null; }
+  const len = Math.min(6, Math.max(1.5, (p.attack || 0) + p.decay * 3 + .8));
+  const s = JSON.parse(JSON.stringify(state)); for (const c of CHANNELS) Object.assign(s.mix[c.id], {solo: c.id === id, mute: false}); s.mix[id].vol = .95; s.master.vol = .9;
+  const oc = new OfflineAudioContext(1, Math.ceil(sr * len), sr), e = new Engine(oc); e.applyMix(s, false);
+  if (id === 'bass') e.bass(.005, root, Math.min(1, len - .3), p); else e.stab(.005, chord ? chordFor(0).map(x => root + x) : [root], p, id);
+  const b = await oc.startRendering(), d = b.getChannelData(0); let end = d.length, pk = 0;
+  for (const v of d) pk = Math.max(pk, Math.abs(v)); while (end > sr * .1 && Math.abs(d[end - 1]) < pk * .003) end--;
+  if (pk < 1e-4) { toast('That sound is silent, so there is nothing to save'); return null; }
+  const out = new Float32Array(Math.min(d.length, end + Math.floor(sr * .02))), g = .9 / pk; for (let i = 0; i < out.length; i++) out[i] = d[i] * g;
+  const name = `${soundName(id)} ${noteName(root)}${chord ? ' chord' : ''}`, t = addTake(out, sr, name); t._root = root;
+  state.lesson.flags.resampled = true; changed({quiet: true}); renderSound(); renderLibrary();
+  toast(`Saved "${name}" as a sample. Find it in the Sound browser under My sounds`);
+  return t;
+}
+document.querySelectorAll('#sound [role=tab]').forEach(b => b.onclick = () => { rt.synthTab = b.dataset.synth; rt.kbTarget = rt.synthTab; renderSound(); renderKeys(); });
+
+/* ---------- Keyboard: a playable instrument for any track, with recording, Capture and MIDI ---------- */
+rt.kbTarget = 'bass'; rt.kbOct = {bass: 0, stab: 0, lead: 0}; rt.kbScale = true; rt.kbChord = false; rt.held = new Map(); rt.cap = [];
+const DRUM_ON_KEYS = {0: 'kick', 2: 'clap', 3: 'chat', 5: 'ohat', 7: 'perc'};
+const COMP_KEYS = {a: 0, w: 1, s: 2, d: 3, r: 4, f: 5, t: 6, g: 7, h: 8, u: 9, j: 10, i: 11, k: 12, o: 13, l: 14, ';': 15};
+const WHITE = [0, 2, 3, 5, 7, 8, 10], WNAME = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const inScale = semi => SCALE.includes(((semi % 12) + 12) % 12);
+/* A semitone above the track's low A, folded into the one-octave rolls in Beats (row 7 = low A, row 0 = top A). */
+function rowOf(semi) { let s = ((semi % 12) + 12) % 12; if (s === 0 && semi > 0) s = 12; let i = 0; for (let k = 0; k < SCALE.length; k++) if (SCALE[k] <= s) i = k; return 7 - i; }
+const snap = semi => { const s = ((semi % 12) + 12) % 12; return inScale(semi) ? semi : semi - (s - SCALE.filter(x => x <= s).pop()); };
+const degSemi = d => 12 * Math.floor(d / 7) + WHITE[((d % 7) + 7) % 7];
+function chordFor(semi) {
+  if (!rt.kbChord || rt.kbTarget === 'bass') return [semi];
+  const s = snap(semi), oct = Math.floor(s / 12), d = oct * 7 + WHITE.indexOf(((s % 12) + 12) % 12);
+  return [d, d + 2, d + 4].map(degSemi);
+}
+function renderKeys() {
+  const tg = rt.kbTarget, drums = tg === 'drums', octs = isNarrow() ? 1 : 2, nW = octs * 7 + 1, keys = $('#keys');
+  $('#kb-target').innerHTML = ['bass', 'stab', 'lead', 'drums'].map(k => `<button data-t="${k}" aria-pressed="${k === tg}" style="--c:${k === 'drums' ? 'var(--kick)' : COLOR[k]}">${TRACK_NAME[k]}</button>`).join('');
+  keys.textContent = ''; keys.style.setProperty('--w', nW); keys.classList.toggle('drums', drums); keys._octs = octs;
+  const rev = Object.fromEntries(Object.entries(COMP_KEYS).map(([k, v]) => [v, k]));
+  for (let j = 0; j < nW; j++) {
+    const semi = 12 * Math.floor(j / 7) + WHITE[j % 7], b = document.createElement('button'), dr = DRUM_ON_KEYS[semi];
+    b.className = 'wk'; b.dataset.semi = semi;
+    const lbl = drums ? (dr ? DRUMS.find(x => x.id === dr).name : '') : WNAME[j % 7];
+    b.innerHTML = `<span>${lbl}</span>${isPhone() ? '' : `<kbd>${rev[semi] ? rev[semi].toUpperCase() : ''}</kbd>`}`;
+    b.setAttribute('aria-label', drums ? (dr ? `Play ${lbl}` : 'No drum on this key') : `Play ${WNAME[j % 7]}`);
+    if (drums && !dr) b.disabled = true; bindKey(b, semi); keys.appendChild(b);
+  }
+  if (!drums) for (let j = 0; j < nW - 1; j++) {
+    const w = WHITE[j % 7]; if (![0, 3, 5, 8, 10].includes(w)) continue; // A#, C#, D#, F#, G# follow A, C, D, F, G
+    const semi = 12 * Math.floor(j / 7) + w + 1, b = document.createElement('button'), off = rt.kbScale;
+    b.className = 'bk' + (off ? ' off' : ''); b.dataset.semi = semi; b.style.left = `calc(6px + (100% - 12px) / ${nW} * ${j + 1})`;
+    b.setAttribute('aria-label', `Play ${WNAME[j % 7]} sharp${off ? ' (not in A minor, turned off)' : ''}`); b.title = off ? 'Not in A minor. Switch off "Only A minor notes" to play it.' : 'Not in A minor';
+    if (rev[semi] && !isPhone()) b.innerHTML = `<kbd>${rev[semi].toUpperCase()}</kbd>`;
+    bindKey(b, semi); keys.appendChild(b);
+  }
+  $('#kb-oct').textContent = drums ? '–' : (rt.kbOct[tg] > 0 ? '+' : '') + rt.kbOct[tg];
+  $('#kb-oct-down').disabled = drums || rt.kbOct[tg] <= -2; $('#kb-oct-up').disabled = drums || rt.kbOct[tg] >= 2;
+  $('#kb-scale').setAttribute('aria-pressed', rt.kbScale); $('#kb-chord').setAttribute('aria-pressed', rt.kbChord);
+  $('#kb-chord').disabled = tg !== 'stab' && tg !== 'lead'; $('#kb-scale').disabled = drums;
+  renderKeyInfo();
+}
+function renderKeyInfo() {
+  const tg = rt.kbTarget, drums = tg === 'drums';
+  $('#kb-sound').textContent = drums ? (state.kit && KITS[state.kit] && Object.keys(DEF_SET).every(k => state.drumset[k] === KITS[state.kit][k]) ? state.kit + ' kit' : 'Your own kit') : soundName(tg);
+  $('#kb-help').textContent = rt.recNotes ? `Recording: what you play lands on the ${drums ? 'Drums grid' : TRACK_NAME[tg] + ' roll'} in Beats, snapped to the nearest step.`
+    : `Jam freely. Press Capture to keep what you just played on the ${drums ? 'Drums grid' : TRACK_NAME[tg] + ' roll'}, or Record to write it as you go.`;
+  const n = rt.cap.length; $('#kb-capture').disabled = !n; $('#kb-capture').textContent = n ? `Capture what I played (${n})` : 'Capture what I played';
+}
+function bindKey(b, semi) {
+  const id = 'p' + semi;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); if (b.classList.contains('off')) { toast('Not in A minor. Switch off "Only A minor notes" to play it.'); return; } noteOn(semi, 1, id); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => noteOff(id));
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); noteOn(semi, 1, id); } });
+  b.addEventListener('keyup', e => { if (e.key === 'Enter') noteOff(id); });
+}
+const keyEl = semi => document.querySelector(`#keys [data-semi="${semi}"]`);
+function noteOn(semi, vel = 1, key = 'k' + semi, opts = {}) {
+  ensureAudio(); rt.ctx.resume(); const tg = rt.kbTarget;
+  if (rt.held.has(key)) noteOff(key);
+  if (tg === 'drums') { const d = DRUM_ON_KEYS[((semi % 12) + 12) % 12]; if (d) { hitDrum(d); const el = keyEl(semi); if (el) { el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 140); } } return; }
+  if (!inScale(semi)) { if (rt.kbScale && !opts.snap) return; if (rt.kbScale) semi = snap(semi); }
+  const root = ROOTS[tg] + rt.kbOct[tg] * 12, semis = chordFor(semi);
+  const h = rt.engine.live(tg, tg === 'bass' ? root + semis[0] : semis.map(x => root + x), vel);
+  const el = keyEl(semi); if (el) el.classList.add('down');
+  rt.held.set(key, {h, semi, el});
+  if (!state.lesson.flags.keysPlayed) { state.lesson.flags.keysPlayed = true; changed({quiet: true}); }
+  const rows = tg === 'stab' ? [...new Set(semis.map(rowOf))] : [rowOf(semis[0])];
+  playedNote(tg, rows);
+}
+function noteOff(key) { const x = rt.held.get(key); if (!x) return; x.h.release(); if (x.el) x.el.classList.remove('down'); rt.held.delete(key); }
+function releaseAll() { for (const k of [...rt.held.keys()]) noteOff(k); }
+window.addEventListener('blur', releaseAll);
+/* The nearest 16th step to "now" in the pattern that is playing. */
+function stepNow() {
+  if (!rt.playing || !rt.ctx || rt.silent) return null;
+  const now = rt.ctx.currentTime - (rt.ctx.outputLatency || 0), sp = 60 / state.bpm / 4;
+  let best = null, bd = 1e9; for (const q of rt.hist) { const d = Math.abs(q.t - now); if (d < bd) { bd = d; best = q; } }
+  if (!best || bd > sp || best.pat < 0 || !state.patterns[best.pat]) return null;
+  return {pat: best.pat, k: best.barInPat * STEPS + best.i};
+}
+function writeHit(p, k, ev) { if (ev.tg === 'drum') p.drums[ev.id][k] = true; else if (ev.tg === 'stab') for (const r of ev.rows) p.stab[r][k] = true; else p[ev.tg][k] = ev.rows[0]; }
+/* Every note goes to the pattern straight away when recording; otherwise it waits in the Capture buffer. */
+function playedNote(tg, rows, id) {
+  const ev = {tg, rows, id};
+  if (rt.recNotes) { const s = stepNow(); if (!s) return false; writeHit(state.patterns[s.pat], s.k, ev); state.lesson.flags.recorded = true; changed(); return true; }
+  if (rt.countIn) return false;
+  const s = stepNow(), now = rt.ctx ? rt.ctx.currentTime : 0;
+  rt.cap = rt.cap.filter(x => now - x.at < 30); // keep the last 30 seconds
+  if (rt.cap.length && (rt.cap[0].pat === null) !== !s) rt.cap = []; // don't mix free and in-time playing
+  rt.cap.push(Object.assign(ev, s ? {pat: s.pat, k: s.k} : {pat: null}, {at: now}));
+  if (rt.cap.length > 256) rt.cap.shift();
+  renderKeyInfo(); return false;
+}
+function captureNotes() {
+  const buf = rt.cap; if (!buf.length) return;
+  if (buf[0].pat !== null) for (const ev of buf) writeHit(state.patterns[ev.pat], ev.k, ev);
+  else { const p = P(), n = stepsOf(p), sp = 60 / state.bpm / 4, t0 = buf[0].at; for (const ev of buf) writeHit(p, Math.round((ev.at - t0) / sp) % n, ev); }
+  const tgs = [...new Set(buf.map(e => e.tg === 'drum' ? 'Drums grid' : TRACK_NAME[e.tg] + ' roll'))].join(' and ');
+  rt.cap = []; state.lesson.flags.captured = true; changed(); renderKeyInfo();
+  toast(`Captured ${buf.length} note${buf.length > 1 ? 's' : ''} onto the ${tgs}${buf[0].pat === null ? ', starting on step 1' : ''}`);
+}
+$('#kb-capture').onclick = captureNotes;
+$('#kb-rec').onclick = () => $('#rec-notes').click();
+$('#kb-target').onclick = e => { const t = e.target.closest('button'); if (!t) return; releaseAll(); rt.kbTarget = t.dataset.t; if (t.dataset.t !== 'drums') { rt.synthTab = t.dataset.t; renderSound(); } renderKeys(); };
+$('#kb-oct-down').onclick = () => { releaseAll(); rt.kbOct[rt.kbTarget] = Math.max(-2, rt.kbOct[rt.kbTarget] - 1); renderKeys(); };
+$('#kb-oct-up').onclick = () => { releaseAll(); rt.kbOct[rt.kbTarget] = Math.min(2, rt.kbOct[rt.kbTarget] + 1); renderKeys(); };
+$('#kb-scale').onclick = () => { rt.kbScale = !rt.kbScale; renderKeys(); };
+$('#kb-chord').onclick = () => { rt.kbChord = !rt.kbChord; renderKeys(); };
+$('#kb-change').onclick = () => { libTab = rt.kbTarget === 'drums' ? 'drums' : rt.kbTarget; libQuery = ''; libTags.clear(); renderLibrary(); $('#library').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+/* MIDI keyboards (Web MIDI). The A below middle C (A3) plays the track's lowest A on screen. */
+function onMidi(m) {
+  const [st, note, vel] = m.data, cmd = st & 0xf0, semi = note - 57;
+  if (cmd === 0x90 && vel > 0) noteOn(semi, vel / 127, 'm' + note, {snap: true}); else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) noteOff('m' + note);
+}
+$('#kb-midi').onclick = async () => {
+  if (!navigator.requestMIDIAccess) { toast('This browser has no MIDI support. Chrome or Edge on a computer does.'); return; }
+  try {
+    const acc = await navigator.requestMIDIAccess();
+    const hook = () => { let n = 0; for (const inp of acc.inputs.values()) { inp.onmidimessage = onMidi; n++; } $('#kb-midi').textContent = n ? `MIDI keyboard connected${n > 1 ? ' (' + n + ')' : ''}` : 'No MIDI keyboard found. Plug one in'; $('#kb-midi').classList.toggle('on', !!n); };
+    hook(); acc.onstatechange = hook;
+  } catch (e) { toast('MIDI was blocked here. Open the app from its own web address to use a MIDI keyboard.'); }
+};
+if ('ResizeObserver' in window) { let lastN = isNarrow(); new ResizeObserver(() => { if (isNarrow() !== lastN) { lastN = isNarrow(); renderKeys(); } }).observe(document.body); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]); }
 
 /* ---------- Mixer ---------- */
 const lvls = {};
@@ -1682,8 +1988,17 @@ const LESSON2 = [
   {title: 'Make it longer', pane: 'beats', body: 'Real tracks change every few bars. Set a pattern to 2 bars and change something in bar 2 (a fill, a different bass note). Patterns can be up to 8 bars long.', hint: 'Length 2 above the Sequencer, then Bar 2.', el: '#pat-len', check: s => s.patterns.some(p => p.bars >= 2)},
   {title: 'Export your track', pane: 'song', body: 'Press Export in the Song panel to save your whole song as a WAV file you can play anywhere, or as MIDI to keep working in another app.', hint: 'The Export button at the top of the Song panel.', el: '#song-export', check: s => !!s.lesson.flags.exported}
 ];
+const LESSON3 = [
+  {title: 'Pick a track, then a sound', pane: 'sound', body: 'Every sound belongs to a track. In the Sound browser, choose Melody, press play on a few sounds to hear them, then press Load on one you like. Tip: Similar finds sounds like the one you are hearing.', hint: 'Sound browser: Melody, then a Load button.', el: '#library', check: s => !!s.lesson.flags.browserLoaded},
+  {title: 'Play the keyboard', pane: 'sound', body: 'Set the Keyboard to Play on Melody and play a few notes. With "Only A minor notes" on, every key fits your track. On a computer the A to L keys play too, and a MIDI keyboard works in Chrome or Edge.', hint: 'Click the white keys, or press A S D F on your computer keyboard.', el: '#keycard', check: s => !!s.lesson.flags.keysPlayed},
+  {title: 'Capture a melody', pane: 'sound', body: 'Press Play, then jam along on the keyboard. No pressure: nothing is kept until you choose. When you like what you played, press Capture. Your notes land on the Melody roll, snapped to the beat.', hint: 'Play first, then the keys, then Capture what I played.', el: '#kb-capture', check: s => !!(s.lesson.flags.captured || s.lesson.flags.recorded) && s.patterns.some(p => p.lead.some(x => x >= 0))},
+  {title: 'Design your own sound', pane: 'sound', body: 'In the Sound designer, pick Melody. Press Surprise me, or turn the knobs until you like it. Type a name and press Save to My sounds. It now lives in the Sound browser under My sounds, ready for every project.', hint: 'Sound designer: Surprise me, type a name, Save to My sounds.', el: '#sd-save', tab: 'lead', check: s => !!s.lesson.flags.savedSound},
+  {title: 'Turn it into a sample', pane: 'sound', body: 'Press Save as sample. The app records one note of your sound as audio (producers call this resampling). A sample can go on a drum pad, the Vocal track or the song.', hint: 'The Save as sample button in the Sound designer.', el: '#sd-resample', tab: 'lead', check: s => !!s.lesson.flags.resampled},
+  {title: 'Play a sample across the keys', pane: 'sound', body: 'In the Sound designer, switch Source to Sampler and pick a recording. The app finds its note and spreads it across the keyboard, so you can play tunes with your own voice or any sound you record.', hint: 'Sound designer: Source, then Sampler: your recording.', el: '#src-seg', tab: 'lead', check: s => ['bass', 'stab', 'lead'].some(k => s.synth[k].kind === 'sample')}
+];
 const COURSES = [{stage: 1, title: 'Your first house groove', steps: LESSON, done: 'You made your first house groove', doneBody: 'Kick, clap, hats, bass, a chord, sidechain and reverb: the core of a house track. Next, turn this loop into a full track.'},
-  {stage: 4, title: 'Turn your loop into a full track', steps: LESSON2, done: 'You finished a full track', doneBody: 'Sections, variations, longer patterns and an exported file: the way producers build real songs. Try recording a loop in the Recorder and adding it to the song next.'}];
+  {stage: 4, title: 'Turn your loop into a full track', steps: LESSON2, done: 'You finished a full track', doneBody: 'Sections, variations, longer patterns and an exported file: the way producers build real songs. Try recording a loop in the Recorder and adding it to the song next.'},
+  {stage: 3, title: 'Make your own sounds', steps: LESSON3, done: 'You made your own sounds', doneBody: 'You found sounds by track, played and captured a melody, designed and saved a sound, and played a sample across the keys. Next, try putting one of your samples on a drum pad.'}];
 const course = () => COURSES[state.lesson.course] || COURSES[0];
 function currentTargets() {
   const L = state.lesson, step = course().steps[L.idx];
@@ -1837,8 +2152,9 @@ $('#demo').onclick = () => {
 };
 
 window.__edm = {
-  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '11 (1 Dec 2026)', applyProject: o => applyProject(o),
+  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '12 (5 Dec 2026)', applyProject: o => applyProject(o),
   P: () => P(), get TAKES() { return TAKES; }, songBars: () => songBars(), sectionAt: b => sectionAt(b), applyShape: (k, q) => applyShape(k, q), addClip: (id, bar) => addClip(id, bar), addTake: (d, r, n, m) => addTake(d, r, n, m),
+  noteOn: (...a) => noteOn(...a), noteOff: k => noteOff(k), onMidi: d => onMidi({data: d}), detectPitch: (d, r) => detectPitch(d, r), resample: id => resample(id), captureNotes: () => captureNotes(), usedTakes: () => usedTakes(), get MYS() { return MYS; }, libItems: t => libItems(t), COURSES,
   songStep, renderOffline: (m, b) => renderOffline(m, b), wav: b => encodeWav(b), midi: () => buildMidi(), history: () => history_, recordHit: (...a) => recordHit(...a), start: o => start(o), stop: () => stop(),
   async renderBar() {
     const sr = 44100, sp = 60 / state.bpm / 4, oc = new OfflineAudioContext(2, Math.ceil(sr * (sp * 16 + 1)), sr);
@@ -1851,45 +2167,141 @@ window.__edm = {
 };
 
 
-/* ---------- Sound library ---------- */
-let libTab = 'genres', confirmGenre = '';
-const PLAY_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg>';
-function libRow(list, o) {
-  const row = document.createElement('div'); row.className = 'lib-row' + (o.sel ? ' sel' : ''); row.style.setProperty('--c', o.c);
-  row.innerHTML = `<button class="lib-play">${PLAY_SVG}</button><div><b></b><span></span></div><div class="lib-btns"></div>`;
-  row.querySelector('.lib-play').setAttribute('aria-label', 'Preview ' + o.n);
-  row.querySelector('b').textContent = o.n; row.querySelector('span').textContent = o.d || '';
-  row.querySelector('.lib-play').onclick = o.play;
-  for (const btn of o.btns) { const b = document.createElement('button'); b.className = 'lib-use' + (btn.danger ? ' danger' : ''); b.textContent = btn.t; if (btn.pressed !== undefined) b.setAttribute('aria-pressed', btn.pressed); b.onclick = btn.fn; row.querySelector('.lib-btns').appendChild(b); }
-  list.appendChild(row);
+/* ---------- Sound browser: pick a track, listen, load (tags, search, similar sounds and hot-swap, like Ableton's browser) ---------- */
+let libTab = 'bass', confirmGenre = '', libQuery = '', libSimilar = '';
+const libTags = new Set();
+const TAGS = {
+  'Deep sub': ['Warm', 'Deep', 'Smooth'], 'Acid squelch': ['Acid', 'Squelchy', 'Bright'], 'Round pluck': ['Plucky', 'Bouncy', 'Warm'], 'Rubber': ['Bouncy', 'Hollow', 'Deep'],
+  'Bright saw': ['Bright', 'Buzzy', 'Hard'], 'Pure sine': ['Deep', 'Smooth', 'Clean'], 'Reese': ['Dark', 'Growl', 'Hard'], 'Rock bass': ['Distorted', 'Hard', 'Live'],
+  'Synthwave pulse': ['Retro', 'Bouncy', 'Bright'], 'Upright': ['Warm', 'Live', 'Soft'],
+  'Classic stab': ['Plucky', 'Bright', 'Classic'], 'Soft pad': ['Pad', 'Soft', 'Wide'], 'Organ': ['Retro', 'Hollow', 'Classic'], 'Bell': ['Bell', 'Clean', 'Bright'],
+  'Pluck': ['Plucky', 'Dark', 'Short'], 'Square lead': ['Retro', 'Bright', 'Game'], 'Strings': ['Pad', 'Live', 'Slow'], 'Power chord': ['Distorted', 'Hard', 'Live'],
+  'Supersaw': ['Huge', 'Bright', 'Wide'], 'Choir pad': ['Pad', 'Soft', 'Slow'], 'Piano': ['Keys', 'Soft', 'Clean'],
+  'Flute': ['Soft', 'Breathy', 'Live'], 'Acid 303': ['Acid', 'Squelchy', 'Bright'], 'Rock lead': ['Distorted', 'Hard', 'Live'], 'Trance pluck': ['Plucky', 'Bright', 'Short'],
+  'Glass bell': ['Bell', 'Clean', 'Bright'], 'Synthwave lead': ['Retro', 'Bright', 'Huge'],
+  'Classic House': ['Punchy', 'Crisp', 'Classic'], 'Deep and Round': ['Warm', 'Soft', 'Deep'], 'Punchy Tech': ['Punchy', 'Hard', 'Bright'], 'Lo-fi Dusty': ['Dusty', 'Soft', 'Dark'],
+  'Rock Kit': ['Live', 'Hard'], 'Breakbeat': ['Snappy', 'Fast'], '808 Boom': ['808', 'Deep', 'Retro'],
+  'Tight 4/4': ['Punchy', 'Classic'], 'Deep boom': ['Deep', 'Warm'], 'Punchy': ['Punchy', 'Hard'], 'Sub 808': ['808', 'Deep'], 'Rock kick': ['Live', 'Hard'], 'Soft': ['Soft', 'Dusty'],
+  'House clap': ['Classic', 'Crisp'], 'Tight clap': ['Snappy', 'Bright'], 'Soft clap': ['Soft', 'Wide'], 'Rock snare': ['Live', 'Hard'], 'DnB snare': ['Snappy', 'Bright'], 'Rim click': ['Dusty', 'Short'], 'Brush': ['Soft', 'Live'],
+  'Crisp': ['Crisp', 'Classic'], 'Dark': ['Dark', 'Dusty'], 'Bright': ['Bright', 'Crisp'], 'Shaker': ['Live', 'Soft'],
+  'Conga': ['Live', 'Warm'], 'Tom': ['Live', 'Deep'], 'Cowbell': ['808', 'Retro'], 'Woodblock': ['Short', 'Dusty'], 'Tambourine': ['Live', 'Bright']};
+// Each genre tags the sounds it uses, so "Techno" finds the techno bass, chords, melody and kit.
+for (const [g, x] of Object.entries(GENRES)) for (const n of [x.bass, x.stab, x.lead, x.kit, ...Object.values(KITS[x.kit])]) { TAGS[n] = TAGS[n] || []; if (!TAGS[n].includes(g)) TAGS[n].push(g); }
+const LIB_DEST = [
+  {id: 'genres', name: 'Whole style', c: 'var(--orange)', purpose: 'A style loads a sound for every track, plus the tempo and swing, in one go. <b>Starter beat</b> also writes a pattern for you to build on.'},
+  {id: 'drums', name: 'Drums', c: 'var(--kick)', purpose: 'The drum kit plays the <b>Drums grid</b> in Beats and the Z to B keys. Load a whole kit, swap a single drum, or put one of your own samples on a pad.'},
+  {id: 'bass', name: 'Bass', c: 'var(--bass)', purpose: 'Bass plays the low notes on the <b>Bass roll</b> in Beats. It gives the groove its weight. Pick something warm and simple first.'},
+  {id: 'stab', name: 'Chords', c: 'var(--stab)', purpose: 'Chords plays the <b>Chords roll</b>: notes stacked together that set the mood. Short stabs bounce; pads hold and fill space.'},
+  {id: 'lead', name: 'Melody', c: 'var(--lead)', purpose: 'Melody plays the <b>Melody roll</b>: the tune people remember. Choose something that cuts through the chords.'},
+  {id: 'mine', name: 'My sounds', c: 'var(--teal)', purpose: 'Sounds you saved in the Sound designer and your recordings. Load them onto any track, play them on the Keyboard, or put them on a drum pad.'}];
+function destNow(id) {
+  if (id === 'genres') return state.genre || 'None yet';
+  if (id === 'drums') return state.kit && KITS[state.kit] && Object.keys(DEF_SET).every(k => state.drumset[k] === KITS[state.kit][k]) ? state.kit : 'Your own kit';
+  if (id === 'mine') return `${MYS.length + TAKES.size} saved`;
+  return soundName(id);
 }
-function libHead(list, t) { const h = document.createElement('h3'); h.className = 'lib-h'; h.textContent = t; list.appendChild(h); }
-function renderLibrary() {
-  document.querySelectorAll('#lib-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.lib === libTab ? 'true' : 'false'));
-  const list = $('#lib-list'); list.textContent = '';
-  if (libTab === 'genres') {
-    for (const [n, g] of Object.entries(GENRES)) {
-      const sel = state.genre === n, conf = confirmGenre === n;
-      libRow(list, {n, d: `${g.bpm} BPM · ${GENRE_DESC[n]}`, sel, c: 'var(--orange)', play: () => previewGenre(n), btns: [
-        {t: sel ? 'Sounds in use' : 'Use sounds', pressed: sel, fn: () => useGenre(n, false)},
-        {t: conf ? 'Replace my pattern?' : 'Starter beat', danger: conf, fn: () => { if (!conf) { confirmGenre = n; renderLibrary(); return; } confirmGenre = ''; useGenre(n, true); }}]});
-    }
-  } else if (libTab === 'drums') {
-    libHead(list, 'Kits (set all four drum sounds)');
-    for (const n of Object.keys(KITS)) { const sel = Object.keys(DEF_SET).every(k => state.drumset[k] === KITS[n][k]);
-      libRow(list, {n, d: DESC[n], sel, c: 'var(--kick)', play: () => previewKit(KITS[n]), btns: [{t: sel ? 'In use' : 'Use', pressed: sel, fn: () => { state.drumset = {...KITS[n]}; state.kit = n; done(n); }}]}); }
-    for (const slot of Object.keys(DEF_SET)) {
-      libHead(list, SLOT_NAMES[slot]);
-      for (const n of Object.keys(DRUM_SOUNDS[slot])) { const sel = state.drumset[slot] === n;
-        libRow(list, {n, d: DESC[n], sel, c: COLOR[{kick: 'kick', snare: 'clap', hat: 'hats', perc: 'perc'}[slot]], play: () => previewDrum(slot, n), btns: [{t: sel ? 'In use' : 'Use', pressed: sel, fn: () => { state.drumset[slot] = n; done(n); }}]}); }
-    }
+/* All the rows the browser can show for a tab. Each item: n, d, tags, c, kind, play(), load() or btns. */
+function libItems(tab) {
+  const out = [], loadSynth = (id, params, name, preset) => () => { rt.lastSynth[id] = {...state.synth[id]}; setSynth(id, params, name, preset); afterLoad(id, preset || name); };
+  const takeItems = (targets) => [...TAKES.values()].sort((a, b) => b.created - a.created).map(t => ({n: t.name, kind: 'take', id: t.id, c: 'var(--vox)', tags: ['Sample', 'Mine'],
+    d: (t.bars ? `${t.bars}-bar loop at ${t.bpm} BPM` : `${(t.data.length / t.rate).toFixed(1)} s recording`) + ' · your sample',
+    play: () => { ensureAudio(); rt.ctx.resume(); rt.engine.stopTakes(); rt.engine.playTake(rt.ctx.currentTime + .02, t, state, 0, 1, 4); }, targets}));
+  if (tab === 'genres') for (const [n, g] of Object.entries(GENRES)) out.push({n, kind: 'genre', d: `${g.bpm} BPM · ${GENRE_DESC[n]}`, tags: [n], c: 'var(--orange)', sel: state.genre === n, play: () => previewGenre(n)});
+  else if (tab === 'drums') {
+    for (const n of Object.keys(KITS)) out.push({n, kind: 'kit', group: 'Kits: change all four drums', d: DESC[n], tags: TAGS[n] || [], c: 'var(--kick)', sel: Object.keys(DEF_SET).every(k => state.drumset[k] === KITS[n][k]), play: () => previewKit(KITS[n]),
+      load: () => { state.drumset = {...KITS[n]}; state.kit = n; afterLoad('drums', n); }});
+    for (const slot of Object.keys(DEF_SET)) for (const n of Object.keys(DRUM_SOUNDS[slot])) out.push({n, kind: 'drum', slot, group: `${SLOT_NAMES[slot]}: change one drum`, d: DESC[n], tags: TAGS[n] || [], c: COLOR[{kick: 'kick', snare: 'clap', hat: 'hats', perc: 'perc'}[slot]],
+      sel: state.drumset[slot] === n, play: () => previewDrum(slot, n), load: () => { state.drumset[slot] = n; afterLoad('drums', n); }});
+    for (const it of takeItems('pads')) out.push(Object.assign(it, {group: 'Your samples: put one on a drum pad'}));
+  } else if (tab === 'mine') {
+    for (const m of MYS) out.push({n: m.name, kind: 'mys', m, group: 'Sounds you saved', d: `${TRACK_NAME[m.target]} sound${m.params.kind === 'sample' ? ' · sampler' : ''}`, tags: ['Mine', TRACK_NAME[m.target]], c: COLOR[m.target],
+      sel: !state.synth[m.target].preset && state.synth[m.target].name === m.name, play: () => { const {e, t0, sp} = aud(); playPhrase(e, m.target, m.params, t0, sp); }, load: loadSynth(m.target, m.params, m.name)});
+    for (const it of takeItems('all')) out.push(Object.assign(it, {group: 'Your samples'}));
   } else {
-    const id = libTab, p = state.synth[id];
-    for (const n of Object.keys(PRESETS[id])) { const sel = p.preset === n;
-      libRow(list, {n, d: DESC[n], sel, c: COLOR[id], play: () => previewSynth(id, n), btns: [{t: sel ? 'In use' : 'Use', pressed: sel, fn: () => { Object.assign(p, {attack: 0, drive: 0}, PRESETS[id][n], {preset: n}); if (id === 'bass') state.lesson.flags.bassTweaked = true; if (rt.synthTab === id) renderSound(); done(n); }}]}); }
+    const id = tab;
+    for (const n of Object.keys(PRESETS[id])) out.push({n, kind: 'preset', group: 'Built-in sounds', d: DESC[n], tags: TAGS[n] || [], c: COLOR[id], sel: state.synth[id].preset === n,
+      play: () => { const {e, t0, sp} = aud(); playPhrase(e, id, {...SYNTH_BASE, ...PRESETS[id][n]}, t0, sp); }, load: loadSynth(id, PRESETS[id][n], '', n)});
+    for (const m of MYS.filter(m => m.target === id)) out.push({n: m.name, kind: 'mys', m, group: 'My sounds', d: 'Your saved sound' + (m.params.kind === 'sample' ? ' · sampler' : ''), tags: ['Mine'], c: COLOR[id],
+      sel: !state.synth[id].preset && state.synth[id].name === m.name, play: () => { const {e, t0, sp} = aud(); playPhrase(e, id, m.params, t0, sp); }, load: loadSynth(id, m.params, m.name)});
+    for (const it of takeItems(id)) out.push(Object.assign(it, {group: 'Your samples: play one across the keys', sel: state.synth[id].kind === 'sample' && state.synth[id].take === it.id,
+      load: () => { const t = TAKES.get(it.id); if (!t) return; rt.lastSynth[id] = {...state.synth[id]}; setSynth(id, samplerFor(id, t)); afterLoad(id, t.name); }}));
+  }
+  return out;
+}
+function afterLoad(id, n) {
+  state.lesson.flags.browserLoaded = true; if (id === 'bass') state.lesson.flags.bassTweaked = true;
+  if (id !== 'drums' && id !== 'genres') { rt.synthTab = id; rt.kbTarget = id; renderSound(); renderKeys(); } else renderKeyInfo();
+  renderLibrary(); changed({quiet: true}); toast(`${n} is now on ${id === 'drums' ? 'the Drums' : 'the ' + TRACK_NAME[id] + ' track'}`);
+}
+function similarTo(items, name) { const me = items.find(x => x.n === name); if (!me) return []; const mt = new Set(me.tags);
+  return items.filter(x => x !== me && x.kind === me.kind && (me.kind !== 'drum' || x.slot === me.slot))
+    .map(x => [x, x.tags.filter(t => mt.has(t)).length]).filter(([, k]) => k > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([x]) => x); }
+function libFiltered() {
+  let items = libItems(libTab);
+  if (libSimilar) return similarTo(items, libSimilar);
+  const q = libQuery.trim().toLowerCase();
+  if (q) items = items.filter(x => (x.n + ' ' + (x.d || '') + ' ' + x.tags.join(' ')).toLowerCase().includes(q));
+  if (libTags.size) items = items.filter(x => [...libTags].every(t => x.tags.includes(t)));
+  return items;
+}
+function renderLibrary() {
+  const tabs = $('#lib-tabs');
+  tabs.innerHTML = LIB_DEST.map(d => `<button role="tab" data-lib="${d.id}" aria-selected="${d.id === libTab}" style="--c:${d.c}"><b>${d.name}</b><span></span></button>`).join('');
+  tabs.querySelectorAll('button').forEach((b, k) => b.querySelector('span').textContent = destNow(LIB_DEST[k].id));
+  const dest = LIB_DEST.find(d => d.id === libTab); $('#lib-purpose').innerHTML = dest.purpose;
+  $('#lib-swap').hidden = !['bass', 'stab', 'lead', 'drums'].includes(libTab);
+  if ($('#lib-search').value !== libQuery) $('#lib-search').value = libQuery;
+  // Tag chips: the most common tags on this tab
+  const count = {}; for (const x of libItems(libTab)) for (const t of x.tags) count[t] = (count[t] || 0) + 1;
+  const tags = Object.entries(count).filter(([t, k]) => k > 1 || libTags.has(t)).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([t]) => t);
+  $('#lib-tags').innerHTML = (libSimilar ? `<span class="simil">Sounds like <b></b></span><button class="chip on" data-clear="1">Show all</button>` : tags.map(t => `<button class="chip" data-tag="${esc(t)}" aria-pressed="${libTags.has(t)}">${esc(t)}</button>`).join(''));
+  if (libSimilar) $('#lib-tags .simil b').textContent = libSimilar;
+  const list = $('#lib-list'); list.textContent = ''; let group = '';
+  const items = libFiltered();
+  if (!items.length) { const p = document.createElement('p'); p.className = 'lib-empty'; p.innerHTML = libTab === 'mine' && !libQuery && !libTags.size ? 'Nothing here yet. Design a sound in the <b>Sound designer</b> and press <b>Save to My sounds</b>, or record a sample in the Recorder.' : 'No sounds match. Try another word or clear the tags.'; list.appendChild(p); }
+  for (const it of items) {
+    if (it.group && it.group !== group && !libSimilar) { group = it.group; libHead(list, group); }
+    const row = document.createElement('div'); row.className = 'lib-row' + (it.sel ? ' sel' : ''); row.style.setProperty('--c', it.c);
+    row.innerHTML = `<button class="lib-play">${PLAY_SVG}</button><div class="lib-txt"><b></b><span></span><div class="tagl"></div></div><div class="lib-btns"></div>`;
+    row.querySelector('.lib-play').setAttribute('aria-label', 'Listen to ' + it.n); row.querySelector('.lib-play').onclick = it.play;
+    row.querySelector('b').textContent = it.n; row.querySelector('span').textContent = it.d || '';
+    row.querySelector('.tagl').innerHTML = it.tags.filter(t => t !== 'Mine').slice(0, 4).map(t => `<i>${esc(t)}</i>`).join('');
+    const btns = row.querySelector('.lib-btns'), mk = (t, fn, o = {}) => { const b = document.createElement('button'); b.className = 'lib-use' + (o.danger ? ' danger' : '') + (o.ghost ? ' ghost' : ''); b.textContent = t; if (o.pressed !== undefined) b.setAttribute('aria-pressed', o.pressed); b.onclick = fn; btns.appendChild(b); return b; };
+    const where = libTab === 'drums' ? 'Drums' : libTab === 'mine' && it.m ? TRACK_NAME[it.m.target] : TRACK_NAME[libTab];
+    if (it.kind === 'genre') {
+      const conf = confirmGenre === it.n;
+      mk(it.sel ? 'Style loaded' : 'Load style', () => useGenre(it.n, false), {pressed: it.sel});
+      mk(conf ? 'Replace my pattern?' : 'Starter beat', () => { if (!conf) { confirmGenre = it.n; renderLibrary(); return; } confirmGenre = ''; useGenre(it.n, true); }, {danger: conf});
+    } else if (it.kind === 'take' && (it.targets === 'pads' || it.targets === 'all')) {
+      const sel = document.createElement('select'); sel.className = 'sel lib-sel'; sel.setAttribute('aria-label', 'Use ' + it.n + ' on');
+      sel.innerHTML = '<option value="">Use on…</option>' + (it.targets === 'all' ? '<optgroup label="Play across the keys"><option value="k:bass">Bass</option><option value="k:stab">Chords</option><option value="k:lead">Melody</option></optgroup>' : '') +
+        '<optgroup label="Drum pad"><option value="d:kick">Kick pad</option><option value="d:snare">Clap / snare pad</option><option value="d:hat">Hats pad</option><option value="d:perc">Perc pad</option></optgroup>';
+      sel.onchange = () => { const [k, v] = sel.value.split(':'); if (!k) return; const t = TAKES.get(it.id);
+        if (k === 'd') { state.drumset[v] = 'take:' + it.id; state.kit = ''; afterLoad('drums', `${it.n} (${SLOT_NAMES[v]} pad)`); }
+        else if (t) { rt.lastSynth[v] = {...state.synth[v]}; setSynth(v, samplerFor(v, t)); afterLoad(v, t.name); } };
+      btns.appendChild(sel);
+      const pads = Object.keys(DEF_SET).filter(s => state.drumset[s] === 'take:' + it.id); if (pads.length) row.classList.add('sel');
+    } else {
+      mk(it.sel ? 'Loaded' : `Load on ${where}`, it.load, {pressed: !!it.sel});
+    }
+    if (['preset', 'drum', 'kit'].includes(it.kind)) mk('Similar', () => { libSimilar = it.n; renderLibrary(); }, {ghost: true});
+    if (it.kind === 'mys' && libTab === 'mine') { const del = mk('Delete', () => { if (!del.classList.contains('danger')) { del.classList.add('danger'); del.textContent = 'Confirm delete'; return; } MYS = MYS.filter(x => x !== it.m); storeMys(); renderLibrary(); toast(`${it.n} deleted`); }, {ghost: true}); }
+    list.appendChild(row);
   }
 }
-function done(n) { renderLibrary(); changed({quiet: true}); toast(`${n} is in your track`); }
+function libHead(list, t) { const h = document.createElement('h3'); h.className = 'lib-h'; h.textContent = t; list.appendChild(h); }
+const PLAY_SVG = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5l11 6.5-11 6.5z" fill="currentColor"/></svg>';
+/* Hot-swap: step through the sounds for this track while the loop plays. */
+function hotSwap(dir) {
+  const items = libFiltered().filter(x => x.load && ['preset', 'mys', 'kit'].includes(x.kind)); if (!items.length) return;
+  let k = items.findIndex(x => x.sel); k = k < 0 ? (dir > 0 ? 0 : items.length - 1) : (k + dir + items.length) % items.length;
+  items[k].load(); if (!rt.playing) items[k].play();
+}
+$('#lib-prev').onclick = () => hotSwap(-1);
+$('#lib-next').onclick = () => hotSwap(1);
+$('#lib-tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; libTab = b.dataset.lib; confirmGenre = ''; libSimilar = ''; libTags.clear(); libQuery = ''; renderLibrary(); };
+$('#lib-search').oninput = e => { libQuery = e.target.value; libSimilar = ''; renderLibrary(); };
+$('#lib-tags').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.clear) libSimilar = ''; else { const t = b.dataset.tag; libTags.has(t) ? libTags.delete(t) : libTags.add(t); } renderLibrary(); };
 function aud() { ensureAudio(); rt.ctx.resume(); return {e: rt.engine, t0: rt.ctx.currentTime + .03, sp: 60 / state.bpm / 4}; }
 function withSet(e, set, ms, fn) { const keep = e.dset; e.dset = set; fn(); e.dset = keep; }
 function previewKit(set) {
@@ -1900,12 +2312,13 @@ function previewDrum(slot, n) {
   const {e, t0, sp} = aud(), set = {...state.drumset, [slot]: n};
   withSet(e, set, 0, () => [0, 2, 4].forEach(k => { const t = t0 + k * sp; slot === 'kick' ? e.kick(t) : slot === 'snare' ? e.clap(t) : slot === 'perc' ? e.perc(t) : e.hat(t, k === 4); }));
 }
-function previewSynth(id, n) {
-  const {e, t0, sp} = aud(), p = {...PRESETS[id][n]};
+/* A short phrase in the track's register, so every preview sounds like music, not a test tone. */
+function playPhrase(e, id, p, t0, sp) {
   if (id === 'bass') [0, 3, 7, 5].forEach((semi, k) => e.bass(t0 + k * sp * 2, BASS_ROOT + semi, sp * 1.6, p));
   else if (id === 'lead') [7, 3, 0, 3, 5, 3].forEach((semi, k) => e.stab(t0 + k * sp * 2, [LEAD_ROOT + semi], p, 'lead'));
   else { e.stab(t0, [57, 60, 64], p); e.stab(t0 + sp * 6, [55, 59, 62], p); }
 }
+function previewSynth(id, n) { const {e, t0, sp} = aud(); playPhrase(e, id, {...SYNTH_BASE, ...PRESETS[id][n]}, t0, sp); }
 const hits = str => Array.from({length: STEPS}, (_, i) => (str || '')[i] === 'x');
 const notesOf = str => Array.from({length: STEPS}, (_, i) => { const ch = (str || '')[i]; if (!ch || ch === '.') return -1; if (ch === 'A') return 0; const k = 'abcdefg'.indexOf(ch); return k < 0 ? -1 : [7, 6, 5, 4, 3, 2, 1][k]; });
 function genreState(n, withPattern) {
@@ -1934,7 +2347,6 @@ function useGenre(n, withPattern) {
   renderAll();
   toast(withPattern ? `${n} starter beat loaded` : `${n} sounds and tempo loaded`);
 }
-document.querySelectorAll('#lib-tabs button').forEach(b => b.onclick = () => { libTab = b.dataset.lib; confirmGenre = ''; renderLibrary(); });
 
 /* ---------- Voice sampler ---------- */
 const SAMPLE_KEY = 'edm-maker-sample', MAX_SEC = 120;
@@ -1968,7 +2380,7 @@ function storeTake(t) {
 }
 function addTake(data, rate, name, meta = {}) {
   const t = {id: newId('t'), name, rate, data, bars: meta.bars || 0, bpm: meta.bpm || 0, created: Date.now(), ver: 1};
-  TAKES.set(t.id, t); storeTake(t); renderTakes(); return t;
+  TAKES.set(t.id, t); storeTake(t); renderTakes(); refreshSoundsFor(); return t;
 }
 async function loadTakes() {
   let rows = []; try { rows = await idb.all() || []; } catch (e) {}
@@ -1976,7 +2388,7 @@ async function loadTakes() {
   // Samples from version 10 and earlier lived in localStorage. Move them into the takes list.
   try { const old = JSON.parse(localStorage.getItem(SAMPLE_KEY) || 'null'); if (old && old.b64) { const t = decodeTake(Object.assign({name: old.name || 'Voice take'}, old)); TAKES.set(t.id, t); await storeTake(t); localStorage.removeItem(SAMPLE_KEY); if (!state.vox.take) state.vox.take = t.id; } } catch (e) {}
   if (state.vox.take && SAMPLE.id !== state.vox.take) useTake(state.vox.take, true);
-  renderTakes(); renderSong(); refreshClear(); drawWave();
+  renderTakes(); renderSong(); refreshClear(); drawWave(); refreshSoundsFor();
 }
 /* The Vocal track plays one take: SAMPLE is that take. */
 function useTake(id, quiet) {
@@ -2328,7 +2740,7 @@ function isFramed() { try { return window.top !== window.self; } catch (e) { ret
 function readProjects() { try { return JSON.parse(localStorage.getItem(PROJ_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function writeProjects(p) { localStorage.setItem(PROJ_KEY, JSON.stringify(p)); }
 /* Takes the project uses: the Vocal track's take and every clip in the song. */
-function usedTakes(s = state) { return [...new Set([s.vox.take, ...s.song.clips.map(c => c.take)].filter(id => id && TAKES.has(id)))]; }
+function usedTakes(s = state) { return [...new Set([s.vox.take, ...s.song.clips.map(c => c.take), ...['bass', 'stab', 'lead'].map(k => s.synth[k].kind === 'sample' ? s.synth[k].take : ''), ...Object.values(s.drumset || {}).map(n => n && n.startsWith('take:') ? n.slice(5) : '')].filter(id => id && TAKES.has(id)))]; }
 /* Saved projects keep take ids (the audio stays in this browser); exported files carry the audio too. */
 function snapshot(withAudio = true) {
   const st = JSON.parse(JSON.stringify(state));
@@ -2431,7 +2843,7 @@ var history_ = {undo: [], redo: [], last: null, t: 0,
 function renderUndo() { $('#undo').disabled = !history_.undo.length; $('#redo').disabled = !history_.redo.length; }
 $('#undo').onclick = () => history_.go(-1); $('#redo').onclick = () => history_.go(1);
 function undoToast(msg) { history_.commit(); toast(msg, () => history_.go(-1)); }
-function renderAll() { renderSound(); renderLibrary(); renderVoxKnobs(); drawWave(); renderPatBar(); renderMode(); renderGrids(); renderMix(); renderTakes(); changed(); }
+function renderAll() { renderSound(); renderKeys(); renderLibrary(); renderVoxKnobs(); drawWave(); renderPatBar(); renderMode(); renderGrids(); renderMix(); renderTakes(); changed(); }
 
 /* ---------- Patterns: pick, copy, length and bar pages ---------- */
 const usesOf = k => state.song.sections.filter(x => x.pat === k).length;
@@ -2490,37 +2902,29 @@ $('#mode').onclick = e => { const m = e.target.dataset.mode; if (m) setMode(m); 
 const METRO_KEY = 'edm-maker-metro'; try { rt.metro = localStorage.getItem(METRO_KEY) === '1'; } catch (e) {}
 function renderMetro() { $('#metro').setAttribute('aria-pressed', rt.metro ? 'true' : 'false'); }
 $('#metro').onclick = () => { rt.metro = !rt.metro; try { localStorage.setItem(METRO_KEY, rt.metro ? '1' : '0'); } catch (e) {} renderMetro(); };
-function renderRecNotes() { $('#rec-notes').setAttribute('aria-pressed', rt.recNotes ? 'true' : 'false'); $('#rec-notes').classList.toggle('on', rt.recNotes); }
+function renderRecNotes() { for (const b of [$('#rec-notes'), $('#kb-rec')]) { b.setAttribute('aria-pressed', rt.recNotes ? 'true' : 'false'); b.classList.toggle('on', rt.recNotes); } if (typeof renderKeyInfo === 'function') renderKeyInfo(); }
 $('#rec-notes').onclick = () => {
   rt.recNotes = !rt.recNotes; renderRecNotes();
-  if (rt.recNotes) { if (!rt.playing) start({countIn: 1}); toast(isPhone() ? 'Recording: tap the pads or keys in time. Notes snap to the nearest step.' : 'Recording: play the pads or keys (Z to B for drums, A to K for notes). Notes snap to the nearest step.'); }
+  if (rt.recNotes) { if (!rt.playing) start({countIn: 1}); toast(isPhone() ? 'Recording: tap the pads or keys in time. Notes snap to the nearest step.' : 'Recording: play the pads or keys (Z to B for drums, A to L for notes). Notes snap to the nearest step.'); }
 };
 /* Live recording: a pad or key hit lands on the nearest 16th step of the pattern that is playing. */
 function recordHit(kind, id, row) {
-  if (!rt.recNotes || !rt.playing || !rt.ctx || rt.silent) return false;
-  const now = rt.ctx.currentTime - (rt.ctx.outputLatency || 0), sp = 60 / state.bpm / 4;
-  let best = null, bd = 1e9; for (const q of rt.hist) { const d = Math.abs(q.t - now); if (d < bd) { bd = d; best = q; } }
-  if (!best || bd > sp || best.pat < 0) return false;
-  const p = state.patterns[best.pat], k = best.barInPat * STEPS + best.i; if (!p) return false;
-  if (kind === 'drum') p.drums[id][k] = true; else if (id === 'stab') p.stab[row][k] = true; else p[id][k] = row;
+  if (!rt.recNotes) return false; const s = stepNow(); if (!s) return false;
+  writeHit(state.patterns[s.pat], s.k, kind === 'drum' ? {tg: 'drum', id} : {tg: id, rows: [row]});
   state.lesson.flags.recorded = true; changed(); return true;
 }
-function hitDrum(id) { audition(id); flash(id); recordHit('drum', id); }
-function hitNote(which, row) {
-  ensureAudio(); rt.ctx.resume(); const t = rt.ctx.currentTime + .01, e = rt.engine;
-  if (which === 'bass') e.bass(t, noteOf(BASS_ROOT, row), .35, state.synth.bass); else if (which === 'lead') e.stab(t, [noteOf(LEAD_ROOT, row)], state.synth.lead, 'lead'); else e.stab(t, [noteOf(STAB_ROOT, row)], state.synth.stab);
-  const wk = document.querySelectorAll('#keys .wk')[7 - row]; if (wk) { wk.classList.add('down'); setTimeout(() => wk.classList.remove('down'), 150); }
-  recordHit('note', which, row);
-}
-const KEY_DRUMS = {z: 'kick', x: 'clap', c: 'chat', v: 'ohat', b: 'perc'}, KEY_NOTES = 'asdfghjk';
+function hitDrum(id) { audition(id); flash(id); playedNote('drum', null, id); }
+const KEY_DRUMS = {z: 'kick', x: 'clap', c: 'chat', v: 'ohat', b: 'perc'};
 document.addEventListener('keydown', e => {
   const t = e.target; if (t instanceof HTMLInputElement || t instanceof HTMLSelectElement || t instanceof HTMLTextAreaElement || (t && t.isContentEditable)) return;
   const k = (e.key || '').toLowerCase();
   if ((e.ctrlKey || e.metaKey) && !e.altKey) { if (k === 'z') { e.preventDefault(); history_.go(e.shiftKey ? 1 : -1); } else if (k === 'y') { e.preventDefault(); history_.go(1); } return; }
   if (e.altKey || e.repeat || !$('#proj').hidden || !$('#exp').hidden) return;
   if (KEY_DRUMS[k]) { e.preventDefault(); hitDrum(KEY_DRUMS[k]); }
-  else if (k.length === 1 && KEY_NOTES.includes(k)) { e.preventDefault(); hitNote(rt.synthTab, 7 - KEY_NOTES.indexOf(k)); }
+  else if (k in COMP_KEYS) { e.preventDefault(); noteOn(COMP_KEYS[k], .9, 'c' + k, {snap: true}); }
+  else if (k === '[' || k === ']') { e.preventDefault(); $(k === '[' ? '#kb-oct-down' : '#kb-oct-up').click(); }
 });
+document.addEventListener('keyup', e => { const k = (e.key || '').toLowerCase(); if (k in COMP_KEYS) noteOff('c' + k); });
 function renderPos(q) {
   const top = $('#pos-top'), sub = $('#pos-sub'); if (!top) return;
   const total = fmtTime(songBars() * barSec());
@@ -2681,11 +3085,14 @@ function renderTakes() {
     del.onclick = () => {
       if (!del.classList.contains('danger')) { del.classList.add('danger'); del.textContent = inSong || on ? 'In use. Delete?' : 'Confirm delete'; return; }
       TAKES.delete(t.id); idb.del(t.id).catch(() => {}); state.song.clips = state.song.clips.filter(c => c.take !== t.id);
-      if (on) { useTake('', true); state.vox.clipOn = false; } changed(); renderTakes(); toast(`${t.name} deleted`);
+      if (on) { useTake('', true); state.vox.clipOn = false; }
+      for (const k of Object.keys(DEF_SET)) if (state.drumset[k] === 'take:' + t.id) state.drumset[k] = DEF_SET[k];
+      changed(); renderTakes(); toast(`${t.name} deleted`);
     };
     box.appendChild(li);
   }
 }
+function refreshSoundsFor() { renderLibrary(); if (['bass', 'stab', 'lead'].some(k => state.synth[k].kind === 'sample') || state.synth[rt.synthTab].kind === 'sample') renderSound(); }
 function addTakeToSong(id) {
   if (!state.song.sections.length) { toast('Pick a song shape in the Song panel first, then add recordings to it.'); return; }
   const c = addClip(id, rt.songStart); if (!c) return; state.mode = 'song'; renderMode(); renderTakes();
@@ -2784,7 +3191,7 @@ $('#skin').addEventListener('click', e => { const k = e.target.dataset.skin; if 
 let savedSkin = 'seventies'; try { savedSkin = localStorage.getItem(SKIN_KEY) || 'seventies'; } catch (e) {}
 setSkin(savedSkin, false);
 setPane('learn');
-buildGrids(); buildMix(); renderSound(); renderLibrary(); renderVoxKnobs(); renderPatBar(); renderMode(); renderMetro(); renderRecNotes(); renderRecOpts(); renderGrids(); renderMix(); advanceLesson(); renderCoach(); drawWave(); updateProjLabel(); refreshClear(); renderVocalState(); renderSong(); renderTakes();
+buildGrids(); buildMix(); renderSound(); renderKeys(); renderLibrary(); renderVoxKnobs(); renderPatBar(); renderMode(); renderMetro(); renderRecNotes(); renderRecOpts(); renderGrids(); renderMix(); advanceLesson(); renderCoach(); drawWave(); updateProjLabel(); refreshClear(); renderVocalState(); renderSong(); renderTakes();
 history_.commit(); renderUndo(); loadTakes();
 requestAnimationFrame(frame);
 </script>
