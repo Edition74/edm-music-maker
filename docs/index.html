@@ -501,6 +501,12 @@ body.has-dock .toast{bottom:calc(200px + env(safe-area-inset-bottom, 0px))}
 .pages .seg button{position:relative}
 .pages .seg i{position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%}
 .pages .seg i.live{background:var(--orange)}
+.pages .seg button.linked{border-style:dashed}
+.pages .seg button.linked sup{font-size:9px;margin-left:2px;opacity:.8}
+.pages .seg button.empty{opacity:.55;text-decoration:line-through}
+#bar-link[aria-pressed="true"],#bar-follow[aria-pressed="true"]{color:var(--espresso);background:var(--mustard)}
+.link-note{display:block;flex-basis:100%;font-size:12px;color:var(--cream-dim);margin-top:4px}
+#beats.linked-view .cell.on{opacity:.7}
 .keyhint{margin:-4px 0 12px}
 kbd{font-family:var(--mono);font-size:10.5px;background:var(--well);border:1px solid #1c110b;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--cream)}
 
@@ -706,7 +712,7 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--well);border:1px s
           <button class="clr" id="pat-dup" title="Make a new pattern that starts as a copy of this one">Copy</button>
           <button class="clr" id="pat-del" title="Delete this pattern">Delete</button>
           <span class="lbl">Length</span><div class="seg" id="pat-len" role="group" aria-label="Pattern length in bars"></div>
-          <span id="pat-pages" class="pages"><span class="lbl">Bar</span><div class="seg" id="pat-page" role="group" aria-label="Which bar to show"></div><button class="clr" id="bar-copy">Copy bar</button></span>
+          <span id="pat-pages" class="pages"><span class="lbl">Bar</span><div class="seg" id="pat-page" role="group" aria-label="Which bar to show"></div><button class="clr" id="bar-copy">Copy bar</button><button class="clr" id="bar-link" aria-pressed="false">Repeat bar 1</button><button class="clr" id="bar-follow" aria-pressed="true" title="Show each bar as it plays">Follow</button></span><span class="link-note" id="link-note" hidden></span>
         </div>
       </div>
       <div class="pads" id="pads"></div>
@@ -793,7 +799,7 @@ kbd{font-family:var(--mono);font-size:10.5px;background:var(--well);border:1px s
         </div>
         <div class="vox-knobs" id="vox-knobs"></div>
         <div id="takes-wrap" hidden><h3 class="lib-h">Your takes</h3><ul class="takes" id="takes"></ul></div>
-        <p class="build-foot" id="build-foot">App version 12 (5 Dec 2026)</p>
+        <p class="build-foot" id="build-foot">App version 13 (15 Dec 2026)</p>
       </section>
     </div>
     <div class="lower" data-pane="sound mix">
@@ -959,7 +965,30 @@ function normPattern(p, i = 0) {
   for (const d of ['kick', 'clap', 'chat', 'ohat', 'perc']) p.drums[d] = fitRow(p.drums[d], n, false);
   for (const k of ['bass', 'lead', 'vocal']) p[k] = fitRow(p[k], n, -1);
   p.stab = Array.from({length: 8}, (_, r) => fitRow((p.stab || [])[r], n, false));
+  // Linked bars: a bar that "repeats bar 1" follows every change made to bar 1, so a longer loop never goes quiet.
+  if (!Array.isArray(p.link)) {
+    // Older projects: bars that match bar 1 are linked, and bars left empty while bar 1 has a beat are filled and linked.
+    p.link = [false]; const has0 = !barEmpty(p, 0);
+    for (let b = 1; b < p.bars; b++) { const e = barEmpty(p, b); if (e && has0) copyBar(p, 0, b); p.link[b] = (e && has0) || barSame(p, b, 0); }
+  }
+  p.link = Array.from({length: p.bars}, (_, b) => b > 0 && (b < p.link.length ? !!p.link[b] : true));
   return p;
+}
+const patRows = p => [...Object.values(p.drums), p.bass, p.lead, p.vocal, ...p.stab];
+function barEmpty(p, b) { const o = b * STEPS; return patRows(p).every(r => { for (let i = 0; i < STEPS; i++) { const v = r[o + i]; if (v === true || (typeof v === 'number' && v >= 0)) return false; } return true; }); }
+function barSame(p, a, b) { const x = a * STEPS, y = b * STEPS; return patRows(p).every(r => { for (let i = 0; i < STEPS; i++) if (r[x + i] !== r[y + i]) return false; return true; }); }
+function copyBar(p, from, to, i0 = 0, i1 = STEPS) { const a = from * STEPS, t = to * STEPS; for (const r of patRows(p)) for (let i = i0; i < i1; i++) r[t + i] = r[a + i]; }
+/* Bars that currently repeat bar 1. A bar changed some other way stops being linked. */
+function linkedBars(p) { const out = []; for (let b = 1; b < p.bars; b++) if (p.link && p.link[b] && barSame(p, b, 0)) out.push(b); return out; }
+const isLinked = (p, b) => b > 0 && linkedBars(p).includes(b);
+/* Change step k of a pattern through the grid or the keys. A change to bar 1 reaches every linked bar.
+   A linked bar is a mirror of bar 1, so a change made in it (by tapping or recording) is made in bar 1 and every linked bar.
+   To give a bar its own beat, unlink it first with the "Repeat bar 1" button. */
+function editStep(p, k, fn) {
+  let bar = Math.floor(k / STEPS); const i = k % STEPS, lk = linkedBars(p);
+  if (bar > 0 && lk.includes(bar)) bar = 0;
+  fn(bar * STEPS + i);
+  if (bar === 0) for (const b of lk) copyBar(p, 0, b, i, i + 1);
 }
 const LAYERS = [{id: 'kick', name: 'Kick', c: 'var(--kick)'}, {id: 'drums', name: 'Drums', c: 'var(--hats)'}, {id: 'bass', name: 'Bass', c: 'var(--bass)'},
   {id: 'stab', name: 'Chords', c: 'var(--stab)'}, {id: 'lead', name: 'Melody', c: 'var(--lead)'}, {id: 'vocal', name: 'Vocal', c: 'var(--vox)'}];
@@ -1458,6 +1487,23 @@ function songStep(e, s, pos, t, sp, mode, first) {
   e.playStep(s, i, t, sp, at.inSec, {pat, layers: sec.layers});
   return {i, bar, pat: sec.pat, barInPat: at.inSec % pat.bars, sec: at.idx};
 }
+/* ---------- The playback clock ----------
+   Notes are booked on the audio clock a little ahead of time ("A tale of two clocks", web.dev/articles/audio-scheduling).
+   The wake-up timer runs in a Web Worker: browsers slow main-page timers right down in background tabs and windows,
+   and busy screens can hold them up, which left audible gaps between bars. */
+const SCHED = {every: 25, ahead: .2, maxAhead: .6, late: .005};
+function makeClock(fn) {
+  let w = null, id = 0;
+  try {
+    const url = URL.createObjectURL(new Blob(['let t=0;onmessage=e=>{clearInterval(t);if(e.data>0)t=setInterval(()=>postMessage(0),e.data);}'], {type: 'text/javascript'}));
+    w = new Worker(url); w.onmessage = () => fn();
+  } catch (e) { w = null; }
+  return {
+    kind: w ? 'worker' : 'timer',
+    start() { if (w) w.postMessage(SCHED.every); else { clearInterval(id); id = setInterval(fn, SCHED.every); } },
+    stop() { if (w) w.postMessage(0); clearInterval(id); }
+  };
+}
 /* opts: {mode, from (bar), countIn (bars), onDownbeat(t)} */
 function start(opts = {}) {
   if (rt.playing) return;
@@ -1470,12 +1516,16 @@ function start(opts = {}) {
   rt.pos = from * STEPS - rt.countIn; rt.startPos = from * STEPS; rt.first = true;
   rt.next = rt.ctx.currentTime + .08; rt.queue = []; rt.hist = []; rt.playing = true; rt.onDownbeat = opts.onDownbeat || null;
   rt.downbeat = rt.next + rt.countIn * 60 / state.bpm / 4;
-  tick(); rt.timer = setInterval(tick, 25);
+  rt.ahead = SCHED.ahead; rt.lastTick = performance.now(); rt.stalls = 0; rt.skipped = 0;
+  if (!rt.clock) rt.clock = makeClock(tick);
+  tick(); rt.clock.start();
+  // Belt and braces: the page timer also wakes the scheduler, in case the worker is ever held up.
+  clearInterval(rt.timer); rt.timer = setInterval(tick, 50);
   $('#play').classList.add('on'); $('#play').setAttribute('aria-pressed', 'true');
   changed({quiet: true});
 }
 function stop() {
-  clearInterval(rt.timer); const was = rt.playing; rt.playing = false; rt.queue = []; setNow(-1);
+  clearInterval(rt.timer); if (rt.clock) rt.clock.stop(); const was = rt.playing; rt.playing = false; rt.queue = []; setNow(-1);
   if (rt.engine) { rt.engine.stopVox(); rt.engine.stopTakes(); rt.engine.resetSong(); }
   rt.voxPlay = null; rt.countIn = 0; drawClip(); if (rt.recNotes) { rt.recNotes = false; renderRecNotes(); }
   $('#play').classList.remove('on'); $('#play').setAttribute('aria-pressed', 'false');
@@ -1483,8 +1533,19 @@ function stop() {
   renderPos();
 }
 function tick() {
-  const sp = 60 / state.bpm / 4;
-  while (rt.next < rt.ctx.currentTime + .12) {
+  if (!rt.playing || !rt.ctx) return;
+  const sp = 60 / state.bpm / 4, now = rt.ctx.currentTime, wall = performance.now(), gap = (wall - (rt.lastTick || wall)) / 1000;
+  rt.lastTick = wall;
+  // Look further ahead when wake-ups arrive late (a busy or slow machine), then ease back so edits are heard quickly.
+  rt.ahead = Math.min(SCHED.maxAhead, Math.max(SCHED.ahead, gap * 2, (rt.ahead || SCHED.ahead) * .995));
+  if (rt.next < now - SCHED.late && rt.next !== Infinity) {
+    // The page was frozen for longer than the look-ahead. Rather than fire the missed hits all at once
+    // (a stumble, then a gap), skip them and come back in on the right step, still on the beat.
+    const miss = Math.ceil((now + .01 - rt.next) / sp);
+    rt.next += miss * sp; rt.pos += miss; rt.first = true; rt.stalls++; rt.skipped += miss;
+    if (rt.engine) rt.engine.stopTakes(now);
+  }
+  while (rt.next < now + rt.ahead) {
     const t = rt.next + (rt.pos % 2 ? state.swing / 100 * sp * .5 : 0);
     if (rt.pos < rt.startPos) {
       // Count-in: a bar of clicks before playback (and recording) starts.
@@ -1498,7 +1559,7 @@ function tick() {
       if (rt.playMode === 'song' && rt.pos >= songBars() * STEPS) { const end = rt.next; setTimeout(() => { if (rt.playing && rt.playMode === 'song') { stop(); rt.songStart = 0; renderSong(); } }, Math.max(0, (end - rt.ctx.currentTime) * 1000 + 400)); rt.next = Infinity; break; }
       if ((rt.metro || rt.recMetro) && rt.pos % 4 === 0) rt.engine.metro(rt.next, rt.pos % STEPS === 0);
       const r = rt.silent ? {i: rt.pos % STEPS, bar: Math.floor(rt.pos / STEPS), pat: -1, barInPat: 0} : songStep(rt.engine, state, rt.pos, t, sp, rt.playMode, rt.first); rt.first = false;
-      if (rt.pos === rt.startPos && rt.onDownbeat) { rt.onDownbeat(rt.next); rt.onDownbeat = null; }
+      if (rt.pos >= rt.startPos && rt.onDownbeat) { rt.onDownbeat(rt.next - (rt.pos - rt.startPos) * sp); rt.onDownbeat = null; }
       if (r) { const q = Object.assign({pos: rt.pos, t}, r); rt.queue.push(q); rt.hist.push(q); if (rt.hist.length > 96) rt.hist.shift(); }
     }
     rt.next += sp; rt.pos++;
@@ -1552,7 +1613,7 @@ function buildGrids() {
     const row = document.createElement('div'); row.className = 'grid';
     row.innerHTML = `<div class="rowlabel"><i style="background:${COLOR[d.id]}"></i><span>${d.name}</span></div>`;
     for (let i = 0; i < STEPS; i++) row.appendChild(mkCell(`${d.id}:${i}`, i, COLOR[d.id], `${d.name} step ${i + 1}`, () => {
-      const p = P(), k = rt.page * STEPS + i; p.drums[d.id][k] = !p.drums[d.id][k]; if (p.drums[d.id][k] && !rt.playing) { audition(d.id); flash(d.id); } changed();
+      const p = P(); let on = false; editStep(p, rt.page * STEPS + i, k => { p.drums[d.id][k] = !p.drums[d.id][k]; on = p.drums[d.id][k]; }); if (on && !rt.playing) { audition(d.id); flash(d.id); } changed();
     }));
     $('#drum-grid').appendChild(row);
   }
@@ -1565,9 +1626,8 @@ function buildGrids() {
       const row = document.createElement('div'); row.className = 'grid';
       row.innerHTML = which === 'vocal' ? `<div class="rowlabel${r === 5 ? ' root' : ''}">${VOCAL_LABELS[r]}</div>` : `<div class="rowlabel${r === 0 || r === 7 ? ' root' : ''}">${ROW_NAMES[r]}</div>`;
       for (let i = 0; i < STEPS; i++) row.appendChild(mkCell(`${which}:${i}:${r}`, i, COLOR[which], which === 'vocal' ? `Vocal pitch ${VOCAL_LABELS[r]} step ${i + 1}` : `${which === 'bass' ? 'Bass' : which === 'lead' ? 'Melody' : 'Chord'} note ${ROW_NAMES[r]} step ${i + 1}`, () => {
-        const p = P(), k = rt.page * STEPS + i;
-        if (which !== 'stab') p[which][k] = p[which][k] === r ? -1 : r; else p.stab[r][k] = !p.stab[r][k];
-        const on = which !== 'stab' ? p[which][k] === r : p.stab[r][k];
+        const p = P(); let on = false, k = 0;
+        editStep(p, rt.page * STEPS + i, x => { k = x; if (which !== 'stab') p[which][k] = p[which][k] === r ? -1 : r; else p.stab[r][k] = !p.stab[r][k]; on = which !== 'stab' ? p[which][k] === r : p.stab[r][k]; });
         if (on && !rt.playing) previewStep(which, k);
         changed();
       }));
@@ -1655,6 +1715,7 @@ function frame() {
       if (q.count) { setNow(-1); renderPos(q); }
       else {
         rt.nowBar = q.bar;
+        if (rt.follow && q.pat === state.cur && state.patterns[q.pat] && state.patterns[q.pat].bars > 1 && q.barInPat !== rt.page) { rt.page = q.barInPat; renderPatBar(); renderGrids(); }
         const p = state.patterns[q.pat], viewing = q.pat === state.cur && q.barInPat === rt.page;
         setNow(viewing ? q.i : -1); drawClip(); renderPos(q);
         if (p && q.pat === state.cur) for (const d of DRUMS) if (p.drums[d.id][q.barInPat * STEPS + q.i]) flash(d.id);
@@ -1881,7 +1942,7 @@ function stepNow() {
   if (!best || bd > sp || best.pat < 0 || !state.patterns[best.pat]) return null;
   return {pat: best.pat, k: best.barInPat * STEPS + best.i};
 }
-function writeHit(p, k, ev) { if (ev.tg === 'drum') p.drums[ev.id][k] = true; else if (ev.tg === 'stab') for (const r of ev.rows) p.stab[r][k] = true; else p[ev.tg][k] = ev.rows[0]; }
+function writeHit(p, k, ev) { editStep(p, k, k => { if (ev.tg === 'drum') p.drums[ev.id][k] = true; else if (ev.tg === 'stab') for (const r of ev.rows) p.stab[r][k] = true; else p[ev.tg][k] = ev.rows[0]; }); }
 /* Every note goes to the pattern straight away when recording; otherwise it waits in the Capture buffer. */
 function playedNote(tg, rows, id) {
   const ev = {tg, rows, id};
@@ -2152,7 +2213,7 @@ $('#demo').onclick = () => {
 };
 
 window.__edm = {
-  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '12 (5 Dec 2026)', applyProject: o => applyProject(o),
+  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '13 (15 Dec 2026)', applyProject: o => applyProject(o),
   P: () => P(), get TAKES() { return TAKES; }, songBars: () => songBars(), sectionAt: b => sectionAt(b), applyShape: (k, q) => applyShape(k, q), addClip: (id, bar) => addClip(id, bar), addTake: (d, r, n, m) => addTake(d, r, n, m),
   noteOn: (...a) => noteOn(...a), noteOff: k => noteOff(k), onMidi: d => onMidi({data: d}), detectPitch: (d, r) => detectPitch(d, r), resample: id => resample(id), captureNotes: () => captureNotes(), usedTakes: () => usedTakes(), get MYS() { return MYS; }, libItems: t => libItems(t), COURSES,
   songStep, renderOffline: (m, b) => renderOffline(m, b), wav: b => encodeWav(b), midi: () => buildMidi(), history: () => history_, recordHit: (...a) => recordHit(...a), start: o => start(o), stop: () => stop(),
@@ -2855,7 +2916,16 @@ function renderPatBar() {
   $('#pat-len').innerHTML = BAR_CHOICES.map(b => `<button data-b="${b}" aria-pressed="${p.bars === b}" aria-label="${b} bar${b > 1 ? 's' : ''}">${b}</button>`).join('');
   rt.page = Math.max(0, Math.min(rt.page, p.bars - 1));
   const pg = $('#pat-page'); $('#pat-pages').hidden = p.bars === 1;
-  pg.innerHTML = Array.from({length: p.bars}, (_, b) => `<button data-p="${b}" aria-pressed="${rt.page === b}" aria-label="Show bar ${b + 1}">${b + 1}<i class="${rt.playing && rt.cur && rt.cur.pat === state.cur && rt.cur.barInPat === b ? 'live' : ''}"></i></button>`).join('');
+  const lk = linkedBars(p);
+  pg.innerHTML = Array.from({length: p.bars}, (_, b) => { const L = lk.includes(b), E = b > 0 && !L && barEmpty(p, b) && !barEmpty(p, 0); return `<button data-p="${b}" aria-pressed="${rt.page === b}" class="${L ? 'linked' : ''}${E ? ' empty' : ''}" aria-label="Show bar ${b + 1}${L ? ', repeats bar 1' : E ? ', empty' : ''}" title="${L ? 'Repeats bar 1' : E ? 'Empty: this bar is silent' : 'Bar ' + (b + 1)}">${b + 1}${L ? '<sup>=1</sup>' : ''}<i class="${rt.playing && rt.cur && rt.cur.pat === state.cur && rt.cur.barInPat === b ? 'live' : ''}"></i></button>`; }).join('');
+  const bl = $('#bar-link'), linked = lk.includes(rt.page); bl.hidden = rt.page === 0; bl.setAttribute('aria-pressed', linked ? 'true' : 'false');
+  bl.textContent = linked ? `Bar ${rt.page + 1} repeats bar 1` : 'Repeat bar 1';
+  $('#bar-follow').setAttribute('aria-pressed', rt.follow ? 'true' : 'false');
+  const empties = Array.from({length: p.bars}, (_, b) => b).filter(b => b > 0 && !lk.includes(b) && barEmpty(p, b)), note = $('#link-note');
+  note.hidden = p.bars === 1; $('#beats').classList.toggle('linked-view', linked);
+  note.textContent = p.bars === 1 ? '' : empties.length && !barEmpty(p, 0) ? `Bar${empties.length > 1 ? 's' : ''} ${empties.map(b => b + 1).join(', ')} ${empties.length > 1 ? 'are' : 'is'} empty, so you will hear silence there. Open ${empties.length > 1 ? 'one' : 'it'} and press "Repeat bar 1" to fill it.`
+    : linked ? `Bar ${rt.page + 1} repeats bar 1, so a change here changes every linked bar. To give it its own beat, press "Bar ${rt.page + 1} repeats bar 1" to unlink it.`
+    : rt.page === 0 && lk.length ? `Changes here also reach bar${lk.length > 1 ? 's' : ''} ${lk.map(b => b + 1).join(', ')}.` : '';
   const to = (rt.page + 1) % p.bars; $('#bar-copy').textContent = `Copy bar ${rt.page + 1} to ${to + 1}`;
   $('#pat-del').disabled = state.patterns.length === 1; $('#pat-dup').disabled = state.patterns.length >= MAX_PATS;
   $('#seq-title').textContent = `Pattern ${p.name}`;
@@ -2887,11 +2957,20 @@ $('#pat-len').onclick = e => {
   if (b < was) undoToast(`Pattern ${p.name} is now ${b} bar${b > 1 ? 's' : ''}. Undo brings the rest back.`);
   else toast(`Pattern ${p.name} is now ${b} bars. The new bars start as copies, so change something in them.`);
 };
-$('#pat-page').onclick = e => { const b = e.target.closest('button'); if (b) setPage(+b.dataset.p); };
+$('#pat-page').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (rt.playing && rt.follow) { rt.follow = false; storeFollow(); } setPage(+b.dataset.p); };
+$('#bar-link').onclick = () => {
+  const p = P(), b = rt.page; if (b === 0) return;
+  if (isLinked(p, b)) { p.link[b] = false; changed(); toast(`Bar ${b + 1} is now its own bar. Change it freely; bar 1 stays as it is.`); }
+  else { copyBar(p, 0, b); p.link[b] = true; changed(); toast(`Bar ${b + 1} repeats bar 1 again. Undo brings back what it had.`); }
+};
+const FOLLOW_KEY = 'edm-maker-follow'; try { rt.follow = localStorage.getItem(FOLLOW_KEY) !== '0'; } catch (e) { rt.follow = true; }
+function storeFollow() { try { localStorage.setItem(FOLLOW_KEY, rt.follow ? '1' : '0'); } catch (e) {} renderPatBar(); }
+$('#bar-follow').onclick = () => { rt.follow = !rt.follow; storeFollow(); };
 $('#bar-copy').onclick = () => {
   const p = P(), a = rt.page * STEPS, to = (rt.page + 1) % p.bars, t = to * STEPS;
   const rows = [...Object.values(p.drums), p.bass, p.lead, p.vocal, ...p.stab];
   for (const r of rows) for (let i = 0; i < STEPS; i++) r[t + i] = r[a + i];
+  if (to > 0) p.link[to] = a === 0;
   rt.page = to; changed(); toast(`Bar ${a / STEPS + 1} copied to bar ${to + 1}`);
 };
 
@@ -3106,11 +3185,23 @@ async function renderOffline(mode, bars, onProgress) {
   const total = mode === 'song' ? songBars(s) : bars, len = total * STEPS * sp + 3;
   const oc = new OfflineAudioContext(2, Math.ceil(sr * len), sr), e = new Engine(oc); e.applyMix(s, false);
   // Schedule a few seconds at a time. Creating every note up front makes long songs render many times slower.
-  const steps = total * STEPS, at = q => .05 + q * sp + (q % 2 ? s.swing / 100 * sp * .5 : 0), chunk = 128 * 256 / sr;
+  // A loop starts exactly on its first beat; a song gets a tiny lead-in.
+  const lead = mode === 'song' ? .05 : 0, steps = total * STEPS, at = q => lead + q * sp + (q % 2 ? s.swing / 100 * sp * .5 : 0), chunk = 128 * 256 / sr;
   let pos = 0; const until = tEnd => { while (pos < steps && at(pos) < tEnd) { songStep(e, s, pos, at(pos), sp, mode, pos === 0); pos++; } };
   until(chunk + .5);
   for (let k = 1; k * chunk < len - .01; k++) { const t = k * chunk; oc.suspend(t).then(() => { until(t + chunk + .5); if (onProgress) onProgress(t / len); oc.resume(); }); }
-  return oc.startRendering();
+  const buf = await oc.startRendering();
+  return mode === 'song' ? buf : seamless(buf, total * STEPS * sp);
+}
+/* Make a loop file that repeats with no gap: cut it to exactly its bars and fold the ringing tail
+   (reverb, delay, long notes) back over the start, as it would sound on the second time round. */
+function seamless(buf, sec) {
+  const sr = buf.sampleRate, n = Math.round(sec * sr), ch = buf.numberOfChannels, out = new AudioBuffer({length: n, numberOfChannels: ch, sampleRate: sr});
+  let peak = 0; const data = [];
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c), o = new Float32Array(n); for (let i = 0; i < d.length; i++) o[i % n] += d[i]; for (const v of o) peak = Math.max(peak, Math.abs(v)); data.push(o); }
+  const g = peak > .99 ? .99 / peak : 1;
+  for (let c = 0; c < ch; c++) { const o = data[c]; if (g !== 1) for (let i = 0; i < n; i++) o[i] *= g; out.copyToChannel(o, c); }
+  out.loopSeconds = sec; return out;
 }
 function encodeWav(buf) {
   const ch = Math.min(2, buf.numberOfChannels), n = buf.length, out = new DataView(new ArrayBuffer(44 + n * ch * 2)), w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
@@ -3155,7 +3246,7 @@ function closeExport() { $('#exp').hidden = true; renderDock(); }
 function renderExport() {
   const has = state.song.sections.length > 0, p = P();
   $('#exp-song-d').textContent = has ? `${songBars()} bars, ${fmtTime(songBars() * barSec())}. Best quality; plays anywhere.` : 'Pick a song shape first.';
-  $('#exp-loop-d').textContent = `Pattern ${p.name} played 4 times (${p.bars * 4} bars).`;
+  $('#exp-loop-d').textContent = `Pattern ${p.name} played 4 times (${p.bars * 4} bars), cut exactly on the beat so it loops with no gap.`;
   document.querySelector('[data-x="song-wav"]').disabled = !has;
 }
 $('#exp').addEventListener('click', async e => {
@@ -3167,9 +3258,9 @@ $('#exp').addEventListener('click', async e => {
   exporting = true; b.classList.add('busy'); msg.textContent = 'Building your audio…'; await new Promise(r => setTimeout(r, 40));
   try {
     const t0 = performance.now(), buf = await renderOffline(song ? 'song' : 'pattern', song ? 0 : P().bars * 4, f => { msg.textContent = `Building your audio… ${Math.round(f * 100)}%`; }), blob = new Blob([encodeWav(buf)], {type: 'audio/wav'});
-    const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(blob); out.appendChild(au);
+    const au = document.createElement('audio'); au.controls = true; au.loop = !song; au.src = URL.createObjectURL(blob); out.appendChild(au);
     const sv = document.createElement('button'); sv.className = 'btn'; sv.textContent = `Save ${song ? 'song' : 'loop'} (.wav, ${(blob.size / 1048576).toFixed(1)} MB)`; sv.onclick = () => offerFile(slug(projName) + (song ? '' : '-loop') + '.wav', blob, '#exp-msg'); out.appendChild(sv);
-    msg.textContent = `Ready: ${fmtTime(buf.duration - 3)} of audio, built in ${((performance.now() - t0) / 1000).toFixed(1)} s. Listen back, then save it.`;
+    msg.textContent = `Ready: ${fmtTime(song ? buf.duration - 3 : buf.duration)} of audio${song ? '' : ' that loops with no gap'}, built in ${((performance.now() - t0) / 1000).toFixed(1)} s. Listen back, then save it.`;
     state.lesson.flags.exported = true; changed({quiet: true});
   } catch (err) { msg.textContent = 'The export did not finish (' + ((err && err.message) || 'error') + '). Try exporting the loop, or a shorter song.'; }
   exporting = false; b.classList.remove('busy');

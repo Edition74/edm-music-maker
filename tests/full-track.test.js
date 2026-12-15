@@ -16,7 +16,7 @@ await p.goto(url);await p.evaluate(v=>{localStorage.clear();localStorage.setItem
 let r=await p.evaluate(()=>({v:__edm.state.v,n:__edm.state.patterns.length,kick:__edm.P().drums.kick.filter(Boolean).length,bass:__edm.P().bass[0],bpm:__edm.state.bpm,idx:__edm.state.lesson.idx,mix:Object.keys(__edm.state.mix).length}));
 ok(r.v===2&&r.n===1&&r.kick===4&&r.bass===7&&r.bpm===126&&r.idx===3&&r.mix===9,'v10 save migrates to patterns: '+JSON.stringify(r));
 await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('12'),'version label shows 12');
+ok((await p.textContent('#build-foot')).includes('13'),'version label shows 13');
 // --- example: 2 patterns + radio edit
 await p.click('#demo');await p.waitForTimeout(300);
 r=await p.evaluate(()=>({n:__edm.state.patterns.length,bars:__edm.state.patterns.map(x=>x.bars),secs:__edm.state.song.sections.map(x=>x.type+x.bars+':'+x.pat),total:__edm.songBars(),mode:__edm.state.mode}));
@@ -82,8 +82,9 @@ await p.click('#pat-len [data-b="4"]');
 r=await p.evaluate(()=>{const p=__edm.P();return {bars:p.bars,len:p.drums.kick.length,copy:p.drums.kick[48]===p.drums.kick[0]&&p.bass.length===64}});
 ok(r.bars===4&&r.len===64&&r.copy,'pattern A grows to 4 bars with copies: '+JSON.stringify(r));
 await p.click('#pat-page [data-p="2"]');
+await p.click('#bar-link'); // v13: new bars repeat bar 1 until unlinked
 await p.click('[aria-label="Kick step 2"]');
-ok(await p.evaluate(()=>__edm.P().drums.kick[33]&&!__edm.P().drums.kick[1])===true,'grid edits land in the shown bar (bar 3, step 2)');
+ok(await p.evaluate(()=>__edm.P().drums.kick[33]&&!__edm.P().drums.kick[1])===true,'grid edits land in the shown (unlinked) bar (bar 3, step 2)');
 await p.click('#bar-copy');ok(await p.evaluate(()=>__edm.P().drums.kick[49]&&__edm.rt.page===3)===true,'Copy bar 3 to 4');
 await p.click('#pat-len [data-b="1"]');ok(await p.evaluate(()=>__edm.P().drums.kick.length)===16,'shorten back to 1 bar');
 await p.click('#pat-dup');ok(await p.evaluate(()=>__edm.state.patterns.length===3&&__edm.state.cur===2&&__edm.P().name==='C')===true,'Copy makes pattern C');

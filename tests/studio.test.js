@@ -12,7 +12,7 @@ const ctx=await b.newContext({viewport:{width:1440,height:900}});
 const p=await ctx.newPage();const errs=[];
 p.on('pageerror',e=>{errs.push(e.message);console.log('  !! '+e.message+' '+(e.stack||'').split('\n').slice(0,3).join(' < '))});p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 await p.goto(url);await p.evaluate(()=>{localStorage.clear();indexedDB.deleteDatabase('edm-maker');});await p.reload();await p.waitForTimeout(700);
-ok((await p.textContent('#build-foot')).includes('12'),'version label shows 12');
+ok((await p.textContent('#build-foot')).includes('13'),'version label shows 13');
 // spy on held notes
 await p.evaluate(()=>{window.__live=[];document.querySelector('#play');});
 const spy=()=>p.evaluate(()=>{__edm.rt.engine||document.querySelector('#keys .wk').dispatchEvent(new PointerEvent('pointerdown'));});
