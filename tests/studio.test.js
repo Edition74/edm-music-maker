@@ -9,10 +9,10 @@ fs.writeFileSync(__dirname+'/page.html','<!doctype html><html><head><meta charse
 const url='file://'+__dirname+'/page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const ctx=await b.newContext({viewport:{width:1440,height:900}});
-const p=await ctx.newPage();const errs=[];
+const p=await ctx.newPage();for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const x=await f(...a);await p.evaluate(()=>window.__edm&&__edm.setPane('all'));return x;};}const errs=[];
 p.on('pageerror',e=>{errs.push(e.message);console.log('  !! '+e.message+' '+(e.stack||'').split('\n').slice(0,3).join(' < '))});p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 await p.goto(url);await p.evaluate(()=>{localStorage.clear();indexedDB.deleteDatabase('edm-maker');});await p.reload();await p.waitForTimeout(700);
-ok((await p.textContent('#build-foot')).includes('13'),'version label shows 13');
+ok((await p.textContent('#build-foot')).includes('14'),'version label shows 14');
 // spy on held notes
 await p.evaluate(()=>{window.__live=[];document.querySelector('#play');});
 const spy=()=>p.evaluate(()=>{__edm.rt.engine||document.querySelector('#keys .wk').dispatchEvent(new PointerEvent('pointerdown'));});

@@ -7,10 +7,10 @@ const src=fs.readFileSync(SRC,'utf8');
 fs.writeFileSync(__dirname+'/page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>'+src+'</body></html>');
 const url='file://'+__dirname+'/page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
-const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();const errs=[];
+const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const x=await f(...a);await p.evaluate(()=>window.__edm&&__edm.setPane('all'));return x;};}const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 await p.goto(url);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('13'),'version label shows 13');
+ok((await p.textContent('#build-foot')).includes('14'),'version label shows 14');
 // A fresh empty pattern made 4 bars long, then a beat drawn in bar 1 only (what a beginner does)
 await p.evaluate(()=>{document.querySelector('#pat-chips [data-k=new]').click();});
 await p.click('#pat-len [data-b="4"]');await p.waitForTimeout(100);
