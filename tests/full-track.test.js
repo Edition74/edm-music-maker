@@ -8,7 +8,7 @@ fs.writeFileSync(__dirname+'/page.html','<!doctype html><html><head><meta charse
 const url='file://'+__dirname+'/page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 const ctx=await b.newContext({viewport:{width:1440,height:900},permissions:['microphone']});
-const p=await ctx.newPage();const errs=[];
+const p=await ctx.newPage();for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const x=await f(...a);await p.evaluate(()=>window.__edm&&__edm.setPane('all'));return x;};}const errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 // --- migration from a v10 project in localStorage
 const v1={v:1,bpm:126,swing:0,drums:{kick:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0].map(Boolean),clap:Array(16).fill(false),chat:Array(16).fill(false),ohat:Array(16).fill(false),perc:Array(16).fill(false),vox:Array(16).fill(false)},vocal:Array(16).fill(-1),bass:[7,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],stab:Array.from({length:8},()=>Array(16).fill(false)),lead:Array(16).fill(-1),kit:'Classic House',vox:{mode:'clip'},mix:{},synth:{},master:{},lesson:{idx:3,done:[0,1,2],level:'guided',flags:{}}};
@@ -16,7 +16,7 @@ await p.goto(url);await p.evaluate(v=>{localStorage.clear();localStorage.setItem
 let r=await p.evaluate(()=>({v:__edm.state.v,n:__edm.state.patterns.length,kick:__edm.P().drums.kick.filter(Boolean).length,bass:__edm.P().bass[0],bpm:__edm.state.bpm,idx:__edm.state.lesson.idx,mix:Object.keys(__edm.state.mix).length}));
 ok(r.v===2&&r.n===1&&r.kick===4&&r.bass===7&&r.bpm===126&&r.idx===3&&r.mix===9,'v10 save migrates to patterns: '+JSON.stringify(r));
 await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('12'),'version label shows 12');
+ok((await p.textContent('#build-foot')).includes('14'),'version label shows 14');
 // --- example: 2 patterns + radio edit
 await p.click('#demo');await p.waitForTimeout(300);
 r=await p.evaluate(()=>({n:__edm.state.patterns.length,bars:__edm.state.patterns.map(x=>x.bars),secs:__edm.state.song.sections.map(x=>x.type+x.bars+':'+x.pat),total:__edm.songBars(),mode:__edm.state.mode}));
@@ -25,7 +25,7 @@ ok(r.secs.filter(x=>x.startsWith('drop')).every(x=>x.endsWith(':1')),'drops use 
 ok(await p.$$eval('#tl-secs .tsec',e=>e.length)===7,'timeline shows 7 section blocks');
 // --- engine walk with a mock engine: layers and FX per section
 r=await p.evaluate(()=>{
-  const s=__edm.state,log=[];const e=new Proxy({},{get:(o,k)=>{if(k==='songFilter')return{frequency:{setValueAtTime(){}}};if(k==='songGain')return{gain:{setValueAtTime(){}}};return (...a)=>{log.push([k,k==='songAuto'?a[1]:a[0],a[3]]);}}});
+  const s=__edm.state,log=[];const e=new Proxy({},{get:(o,k)=>{if(k==='only')return '';if(k==='songFilter')return{frequency:{setValueAtTime(){}}};if(k==='songGain')return{gain:{setValueAtTime(){}}};return (...a)=>{log.push([k,k==='songAuto'?a[1]:a[0],a[3]]);}}});
   const sp=60/s.bpm/4;let calls={};
   // capture playStep layers per section start bar
   const per=[];for(let pos=0;pos<__edm.songBars()*16;pos++){const before=log.length;__edm.songStep(e,s,pos,pos*sp,sp,'song',pos===0);
@@ -82,8 +82,9 @@ await p.click('#pat-len [data-b="4"]');
 r=await p.evaluate(()=>{const p=__edm.P();return {bars:p.bars,len:p.drums.kick.length,copy:p.drums.kick[48]===p.drums.kick[0]&&p.bass.length===64}});
 ok(r.bars===4&&r.len===64&&r.copy,'pattern A grows to 4 bars with copies: '+JSON.stringify(r));
 await p.click('#pat-page [data-p="2"]');
+await p.click('#bar-link'); // v13: new bars repeat bar 1 until unlinked
 await p.click('[aria-label="Kick step 2"]');
-ok(await p.evaluate(()=>__edm.P().drums.kick[33]&&!__edm.P().drums.kick[1])===true,'grid edits land in the shown bar (bar 3, step 2)');
+ok(await p.evaluate(()=>__edm.P().drums.kick[33]&&!__edm.P().drums.kick[1])===true,'grid edits land in the shown (unlinked) bar (bar 3, step 2)');
 await p.click('#bar-copy');ok(await p.evaluate(()=>__edm.P().drums.kick[49]&&__edm.rt.page===3)===true,'Copy bar 3 to 4');
 await p.click('#pat-len [data-b="1"]');ok(await p.evaluate(()=>__edm.P().drums.kick.length)===16,'shorten back to 1 bar');
 await p.click('#pat-dup');ok(await p.evaluate(()=>__edm.state.patterns.length===3&&__edm.state.cur===2&&__edm.P().name==='C')===true,'Copy makes pattern C');
