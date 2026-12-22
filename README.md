@@ -1,6 +1,6 @@
 # EDM Music Maker (proof of concept)
 
-A learning studio that takes beginners from their first beat to a finished track.
+A step sequencer studio that takes you from your first beat to a finished track. The sequencer is the home screen, with every track on one grid. Step-by-step lessons are there when you want them: press **Tutor**.
 
 **Try it:** https://edition74.github.io/edm-music-maker/
 
@@ -15,6 +15,7 @@ Open the link on your phone or computer. Allow the microphone when you first pre
 - `tests/full-track.test.js` checks the full-track features: multi-bar patterns, the song arranger (sections, layers, effects), the audio lane, in-time loop recording, live note recording, undo, and WAV/MIDI export. To run it: `cd tests && node full-track.test.js`.
 - `tests/studio.test.js` checks the version 12 studio features: the track-first Sound browser (tags, search, Similar, Prev/Next swap), the Keyboard (computer keys, chords, scale lock, MIDI, Record and Capture), the Sound designer (Sampler, Surprise me, My sounds, Save as sample), samples on drum pads and lesson 3. To run it: `cd tests && node studio.test.js`.
 - `tests/release.test.js` checks the version 14 features: loudness and true-peak meters against ITU-R BS.1770 reference tones, the limiter, masters for each target, stems, share links, cleaning of untrusted project files, keys, accents, the workspaces and the phone layout. To run it: `cd tests && node release.test.js` (add `a` for audio only, or `b` for the interface only).
+- `tests/sequencer.test.js` checks the version 15 sequencer: the layout on desktop and phone, painting, velocity, repeat, chance, fills, mute and solo per row, shortcuts, exports, saved projects, and the tutor being off until asked for. To run it: `cd tests && node sequencer.test.js`.
 - `tests/timing.test.js` checks playback timing, linked bars and seamless loop export.
 - `tests/microphone.test.js` checks recording. It serves `docs/` itself, so run the build first.
 - `tests/vocal-tempo.test.js` checks that vocals keep their recorded speed, pitch and length at any BPM. To run it: `cd tests && node vocal-tempo.test.js`. It needs Playwright and Chromium.

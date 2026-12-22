@@ -51,7 +51,7 @@ await p.close();
 if(only!=='a'){
 const p=await open();await p.goto(url);await p.waitForTimeout(400);
 // --- workspaces
-ok(await p.evaluate(()=>document.body.dataset.show==='beats'&&document.querySelector('#lesson-card').offsetHeight>0),'desktop opens on Beats with the lesson beside it');
+ok(await p.evaluate(()=>document.body.dataset.show==='beats'&&document.querySelector('#rack').offsetHeight>0&&!document.querySelector('#lesson-card').offsetHeight),'desktop opens on the Sequencer with the tutor put away');
 const seen=[];for(const v of ['song','beats','sound','mix','release','all']){await p.click(`[data-go=${v}]`);seen.push(await p.evaluate(()=>[...document.querySelectorAll('.main [data-pane]')].filter(e=>e.offsetHeight).length+':'+(document.documentElement.scrollWidth<=innerWidth)));}
 ok(seen.every(x=>!x.startsWith('0')&&x.endsWith('true')),'every workspace shows and fits: '+seen.join(' '));
 await p.click('[data-go=mix]');ok(await p.$$eval('.strip .knob',e=>e.every(x=>x.offsetHeight>=28)),'mixer knobs are full size');
@@ -59,7 +59,7 @@ await p.reload();await p.waitForTimeout(400);ok(await p.evaluate(()=>document.bo
 // --- keys, ideas, accents
 r=await p.evaluate(()=>{const s=__edm.state,q=__edm.P();q.lead[0]=7;const a=noteOf('lead',7);setKey(5,'major');return{d:noteOf('lead',7)-a,k:keyName(s),names:[7,6,5,4,3,2,1].map(i=>rowName(i,s)).join(' ')};});
 ok(/F/.test(r.k)&&/major/i.test(r.k)&&r.names.replace(/\d/g,'')==='F G A B\u266d C D E','F major is spelled properly: '+r.names);
-await p.click('#demo');await p.waitForTimeout(200);const before=await p.evaluate(()=>__edm.state.patterns.length);await p.click('.toast-undo');await p.waitForTimeout(200);
+await p.evaluate(()=>document.querySelector('#demo').click());await p.waitForTimeout(200);const before=await p.evaluate(()=>__edm.state.patterns.length);await p.click('.toast-undo');await p.waitForTimeout(200);
 ok(before===2&&await p.evaluate(()=>__edm.state.patterns.length===1&&__edm.P().lead[0]===7),'Load example can be undone');
 await p.click('[data-go=beats]');await p.click('#accent');const cell=(await p.$$('#drum-grid .grid:nth-child(1) .cell'))[0];
 await p.evaluate(()=>{__edm.P().drums.kick[0]=true;renderAll();});await (await p.$$('#drum-grid .grid:nth-child(1) .cell'))[0].click();
@@ -86,7 +86,7 @@ await p.fill('#rel-title','Night Bus');await p.fill('#rel-artist','Edda');ok(awa
 await p.click('#bpm-up');await p.waitForTimeout(600);ok(await p.isDisabled('#rel-wav')&&/changed/.test(await p.textContent('#rel-msg')),'changing the music asks for a new check');
 await p.click('#bpm-down');await p.waitForTimeout(600);ok(await p.isEnabled('#rel-wav'),'changing it back makes the check good again');
 // --- phone
-for(const skin of ['seventies','wave']){const m=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});await m.goto(url);await m.click(`#skin [data-skin=${skin}]`);await m.waitForTimeout(300);await m.tap('#demo');const o=[];for(const v of ['learn','song','beats','sound','mix','release']){await m.tap(`[data-go=${v}]`);await m.waitForTimeout(80);o.push(await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${__dirname}/ph-${skin}-${v}.png`});}
+for(const skin of ['seventies','wave']){const m=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});await m.goto(url);await m.click('#more summary');await m.click(`#skin [data-skin=${skin}]`);await m.click('#more summary');await m.waitForTimeout(300);await m.evaluate(()=>document.querySelector('#demo').click());const o=[];for(const v of ['song','beats','sound','mix','release']){await m.tap(`[data-go=${v}]`);await m.waitForTimeout(80);o.push(await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${__dirname}/ph-${skin}-${v}.png`});}
   ok(o.every(x=>x<=0),skin+' phone: nothing overflows '+o.join());ok(await m.evaluate(()=>document.querySelector('.masthead').offsetHeight)<=125,skin+' phone: header is two rows');}
 }
 ok(!errs.length,'no page errors '+errs.join(' | '));

@@ -16,9 +16,9 @@ await p.goto(url);await p.evaluate(v=>{localStorage.clear();localStorage.setItem
 let r=await p.evaluate(()=>({v:__edm.state.v,n:__edm.state.patterns.length,kick:__edm.P().drums.kick.filter(Boolean).length,bass:__edm.P().bass[0],bpm:__edm.state.bpm,idx:__edm.state.lesson.idx,mix:Object.keys(__edm.state.mix).length}));
 ok(r.v===2&&r.n===1&&r.kick===4&&r.bass===7&&r.bpm===126&&r.idx===3&&r.mix===9,'v10 save migrates to patterns: '+JSON.stringify(r));
 await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('14'),'version label shows 14');
+ok((await p.textContent('#build-foot')).includes('15'),'version label shows 15');
 // --- example: 2 patterns + radio edit
-await p.click('#demo');await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('#demo').click());await p.waitForTimeout(300);
 r=await p.evaluate(()=>({n:__edm.state.patterns.length,bars:__edm.state.patterns.map(x=>x.bars),secs:__edm.state.song.sections.map(x=>x.type+x.bars+':'+x.pat),total:__edm.songBars(),mode:__edm.state.mode}));
 ok(r.n===2&&r.bars.join()==='1,2'&&r.total===72&&r.mode==='song','example builds a 72-bar song: '+r.secs.join(' '));
 ok(r.secs.filter(x=>x.startsWith('drop')).every(x=>x.endsWith(':1')),'drops use pattern B automatically');
@@ -166,7 +166,7 @@ await p.screenshot({path:__dirname+'/desk.png'});
 for(const skin of ['seventies','wave']){
  const ph=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});ph.on('pageerror',e=>errs.push('ph '+e.message));
  await ph.goto(url);await ph.evaluate(s=>{localStorage.clear();localStorage.setItem('edm-maker-skin',s)},skin);await ph.reload();await ph.waitForTimeout(500);
- await ph.tap('#demo');await ph.tap('[data-go=song]');await ph.waitForTimeout(300);await ph.tap('#tl-secs .tsec:nth-child(3)');await ph.waitForTimeout(200);
+ await ph.evaluate(()=>document.querySelector('#demo').click());await ph.tap('[data-go=song]');await ph.waitForTimeout(300);await ph.tap('#tl-secs .tsec:nth-child(3)');await ph.waitForTimeout(200);
  ok(await ph.evaluate(()=>document.documentElement.scrollWidth-innerWidth)===0,skin+' phone: Song pane has no page overflow');
  await ph.screenshot({path:__dirname+`/ph-song-${skin}.png`,fullPage:true});
  await ph.tap('[data-go=beats]');await ph.waitForTimeout(200);ok(await ph.evaluate(()=>document.documentElement.scrollWidth-innerWidth)===0,skin+' phone: Beats pane no overflow');
