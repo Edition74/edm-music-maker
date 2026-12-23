@@ -768,6 +768,30 @@ body:not(.tutor-on) .layout{grid-template-columns:minmax(0, 1fr)}
 .tb strong{color:var(--cream)}
 .tb input[type=range]{width:110px;accent-color:var(--c);height:28px}
 .tb .rb{width:32px;height:30px}
+/* Song mode: the rack shows one section of the song. Parts that are off there are hollow; recordings and effects get their own rows. */
+.sec-pick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding:2px}
+.sec-pick button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 12px;border:1px solid var(--wood);border-radius:9px;background:none;color:var(--cream-dim);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}
+.sec-pick button:hover{color:var(--cream)}
+.sec-pick button[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-ink);border-color:transparent}
+.sec-pick i{width:8px;height:8px;border-radius:50%;background:var(--vox)}
+.seqcard .rack .grid.off .cell.on{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--c) 55%, transparent)}
+.rack .grid.off .cell.on u{opacity:.4}
+.rack .grid.off .rn span{text-decoration:line-through}
+#sec-lanes{margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb, var(--brass) 20%, transparent)}
+#sec-lanes .rn,#sec-lanes .rb{height:26px}
+.sl{position:relative;grid-column:2 / -1;height:26px;border-radius:7px;background:var(--tint)}
+.sl.rule{height:16px;background:none}
+.sl.rule span{position:absolute;top:2px;font-size:11px;line-height:1;color:var(--cream-dim);white-space:nowrap}
+.sl-cap{font-size:11px;font-weight:600;color:var(--cream-dim);white-space:nowrap;padding-left:6px}
+.sl button,.sl .fxb{position:absolute;top:0;bottom:0;min-width:8px;border:0;border-radius:7px;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:inherit;font-size:11.5px;font-weight:700;line-height:26px;text-align:left;background:var(--vox);color:var(--ink)}
+.sl .fxb{background:var(--walnut);color:var(--cream)}
+.sl button.missing{background:var(--red);color:var(--on-red, #fff)}
+.sl.rule b{position:absolute;bottom:0;left:0;width:8px;height:4px;margin-left:-4px;border-radius:2px;background:var(--cream)}
+.sec-parts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--cream-dim)}
+.sec-parts .chip{min-height:32px;padding-block:4px;font-size:12px}
+.chip em{font-style:normal;font-weight:500;color:var(--cream-dim)}
+.sec-parts [data-follow][aria-pressed="true"]{background:var(--sel-bg)!important;color:var(--sel-ink)!important}
+.sec-parts p{margin:0;flex-basis:100%}
 .seq-empty{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px;font-size:13px;color:var(--cream-dim)}
 .seq-empty b{color:var(--cream)}
 #seq-starters{display:flex;flex-wrap:wrap;gap:6px}
@@ -784,7 +808,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
 
 @media (min-width: 861px){
   body[data-show="song"] .main > #beats,body[data-show="sound"] .main > #beats,body[data-show="mix"] .main > #beats{display:block;--rh:clamp(24px, 3vh, 32px)}
-  :is(body[data-show="song"], body[data-show="sound"], body[data-show="mix"]) #beats :is(.ideas, .trackbar, .ed, .seq-empty, .pat-more, .link-note, #bar-copy, #bar-link){display:none}
+  :is(body[data-show="song"], body[data-show="sound"], body[data-show="mix"]) #beats :is(.ideas, .sec-pick, .sec-parts, .trackbar, .ed, .seq-empty, .pat-more, .link-note, #bar-copy, #bar-link){display:none}
   :is(body[data-show="song"], body[data-show="sound"], body[data-show="mix"]) #seq-fold{display:block}
   :is(body[data-show="song"], body[data-show="sound"], body[data-show="mix"]).seq-folded #beats .rack{display:none}
   :is(body[data-show="song"], body[data-show="sound"], body[data-show="mix"]).seq-folded #beats .seq-top{margin-bottom:0}
@@ -815,6 +839,9 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
   .tabs.half .w{display:none}
   .pages{order:2;flex:1 1 100%;gap:6px}
   .link-note{order:3}
+  .sec-pick{order:2}
+  .sec-parts{order:5}
+  #beats.in-song{--rh:35px}
   .tools{order:3;flex:1 1 100%}
   .tool-note{order:3;flex:1 1 100%;margin:0}
   .rack{order:4}
@@ -829,6 +856,8 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
   .ideas-tabs .lbl{display:none}
   .ideas-tabs .chip{flex:1;padding:4px 4px;min-height:36px}
   #seq-title,.seq-top #seq-sub{display:none}
+  .sl-cap{overflow:hidden;text-overflow:ellipsis}
+  #sec-lanes .rowlabel .rn{display:flex}
     .tools button{flex:1;padding:5px 4px}
   .trackbar{gap:10px 12px}
   .tb input[type=range]{width:96px}
@@ -1235,6 +1264,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
         <button class="clr" id="seq-fold" aria-expanded="true">Hide sequencer</button>
       </div>
       <span class="link-note" id="link-note" hidden></span>
+      <div class="sec-pick" id="sec-pick" role="group" aria-label="Which part of the song the sequencer shows" hidden></div>
       <div class="ideas" id="ideas">
         <div class="ideas-top">
           <div class="seg tools" id="step-tool" role="group" aria-label="What a click on a step changes">
@@ -1249,7 +1279,9 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
         <div class="grid" id="steps-num"></div>
         <div id="drum-grid"></div>
         <div id="lane-grid"></div>
+        <div id="sec-lanes" hidden></div>
       </div>
+      <div class="sec-parts" id="sec-parts" hidden></div>
       <div class="seq-empty" id="seq-empty" hidden><span><b>Click any step to begin</b>, or start from a beat:</span><span id="seq-starters"></span></div>
       <div class="trackbar" id="trackbar" aria-label="Selected track"></div>
       <div class="ed" data-ed="drums">
@@ -1343,7 +1375,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
         </div>
         <div class="vox-knobs" id="vox-knobs"></div>
         <div id="takes-wrap" hidden><h3 class="lib-h">Your takes</h3><ul class="takes" id="takes"></ul></div>
-        <p class="build-foot" id="build-foot">App version 17 (23 Dec 2026)</p>
+        <p class="build-foot" id="build-foot">App version 18 (23 Dec 2026)</p>
       </section>
     </div>
     <div class="lower" data-pane="sound mix">
@@ -2223,7 +2255,7 @@ function start(opts = {}) {
 function stop() {
   clearInterval(rt.timer); if (rt.clock) rt.clock.stop(); const was = rt.playing; rt.playing = false; rt.queue = []; setNow(-1);
   if (rt.engine) { rt.engine.stopVox(); rt.engine.stopTakes(); rt.engine.resetSong(); }
-  rt.voxPlay = null; rt.countIn = 0; drawClip(); if (rt.recNotes) { rt.recNotes = false; renderRecNotes(); }
+  rt.voxPlay = null; rt.countIn = 0; drawClip(); if ($('#sec-head')) $('#sec-head').hidden = true; if (rt.recNotes) { rt.recNotes = false; renderRecNotes(); }
   $('#play').classList.remove('on'); $('#play').setAttribute('aria-pressed', 'false');
   if (was && typeof onStopped === 'function') onStopped();
   renderPos();
@@ -2270,7 +2302,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); rt.playing ? stop() : start();
 });
 document.addEventListener('keyup', e => { if (e.code === 'Space' && !(e.target instanceof HTMLInputElement)) e.preventDefault(); });
-function setBpm(v) { v = Math.round(+v); if (!isFinite(v)) v = 124; state.bpm = Math.max(60, Math.min(180, v)); $('#bpm').value = state.bpm; changed({quiet: true}); }
+function setBpm(v) { v = Math.round(+v); if (!isFinite(v)) v = 124; state.bpm = Math.max(60, Math.min(180, v)); $('#bpm').value = state.bpm; changed({quiet: true, song: true}); }
 $('#bpm-down').onclick = () => setBpm(state.bpm - 1);
 $('#bpm-up').onclick = () => setBpm(state.bpm + 1);
 $('#bpm').addEventListener('change', e => setBpm(e.target.value));
@@ -2452,7 +2484,7 @@ function renderLanes(p, off) {
   const clip = state.vox.mode === 'clip', sp = 60 / state.bpm / 4, cyc = clip ? clipBars(state) * STEPS : 0, len = clip && SAMPLE.data ? voxSeconds(state) / sp : 0;
   for (const [lane, bs] of Object.entries(laneCells)) bs.forEach((b, i) => {
     const k = off + i; let rows, span = false;
-    if (lane === 'vocal' && clip) { const rel = (k % cyc) - state.vox.clipStep; const on = state.vox.clipOn && rel >= 0 && rel < len; rows = on ? [4] : []; span = on && rel >= 1 && i > 0; }
+    if (lane === 'vocal' && clip) { const rel = (state.vox.clipOnce ? k : k % cyc) - state.vox.clipStep; const on = state.vox.clipOn && rel >= 0 && rel < len; rows = on ? [4] : []; span = on && rel >= 1 && i > 0; }
     else rows = lane === 'stab' ? p.stab.flatMap((q, r) => q[k] ? [r] : []) : p[lane][k] >= 0 ? [p[lane][k]] : [];
     const on = rows.length > 0, a = on && p.acc[lane] ? p.acc[lane][k] : 0, sig = rows.join();
     if (b._sig !== sig) { b._sig = sig; b.innerHTML = rows.map(r => `<u style="--y:${r}"></u>`).join(''); }
@@ -2584,6 +2616,12 @@ function drawVU(rms) {
   const a = -Math.PI / 2 + vuAngle; vctx.strokeStyle = PAL['--vu-needle']; vctx.lineWidth = 3;
   vctx.beginPath(); vctx.moveTo(cx, cy); vctx.lineTo(cx + Math.cos(a) * (R + 4), cy + Math.sin(a) * (R + 4)); vctx.stroke();
 }
+/* While the song plays with Follow on, the rack moves to each section as it starts. */
+function followSection(q) {
+  const x = q.sec === undefined ? null : state.song.sections[q.sec]; if (!x) return;
+  if (rt.follow && !paint.b && viewSection() !== x) { history_.commit(); showSection(x.id); history_.last = history_.snap(); renderPatBar(); renderGrids(); renderSection(); }
+  const h = $('#sec-head'); if (h) { h.hidden = viewSection() !== x; h.style.left = (q.bar - secStarts()[q.sec] + q.i / STEPS) / x.bars * 100 + '%'; }
+}
 function frame() {
   if (rt.playing && rt.ctx) {
     let q = null; while (rt.queue.length && rt.queue[0].t <= rt.ctx.currentTime) q = rt.queue.shift();
@@ -2592,8 +2630,9 @@ function frame() {
       if (q.count) { setNow(-1); renderPos(q); }
       else {
         rt.nowBar = q.bar;
+        followSection(q);
         if (rt.follow && q.pat === state.cur && state.patterns[q.pat] && state.patterns[q.pat].bars > 1 && q.barInPat !== rt.page) { rt.page = q.barInPat; renderPatBar(); renderGrids(); }
-        const p = state.patterns[q.pat], viewing = q.pat === state.cur && q.barInPat === rt.page;
+        const p = state.patterns[q.pat], seen = q.sec === undefined ? null : viewSection(), viewing = q.pat === state.cur && q.barInPat === rt.page && (!seen || state.song.sections[q.sec] === seen);
         setNow(viewing ? q.i : -1); drawClip(); renderPos(q);
         if (p && q.pat === state.cur) for (const d of DRUMS) { const k = q.barInPat * STEPS + q.i; if (p.drums[d.id][k] && stepPlays(p, d.id, k, q.pos)) flash(d.id); }
       }
@@ -3141,7 +3180,7 @@ $('#demo').onclick = () => {
 };
 
 window.__edm = {
-  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '17 (23 Dec 2026)', setTutor: (...a) => setTutor(...a), selectTrack: (...a) => selectTrack(...a), stepPlays: (...a) => stepPlays(...a), buildMidi: () => buildMidi(), applyProject: o => applyProject(o),
+  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '18 (23 Dec 2026)', setTutor: (...a) => setTutor(...a), selectTrack: (...a) => selectTrack(...a), stepPlays: (...a) => stepPlays(...a), buildMidi: () => buildMidi(), applyProject: o => applyProject(o),
   P: () => P(), get TAKES() { return TAKES; }, songBars: () => songBars(), sectionAt: b => sectionAt(b), applyShape: (k, q) => applyShape(k, q), addClip: (id, bar) => addClip(id, bar), addTake: (d, r, n, m) => addTake(d, r, n, m),
   noteOn: (...a) => noteOn(...a), noteOff: k => noteOff(k), onMidi: d => onMidi({data: d}), detectPitch: (d, r) => detectPitch(d, r), resample: id => resample(id), captureNotes: () => captureNotes(), usedTakes: () => usedTakes(), get MYS() { return MYS; }, libItems: t => libItems(t), COURSES,
   songStep, renderOffline: (m, b, o) => renderOffline(m, b, null, o), masterBuffer, loudness, peaksOf, limit, balance, buildStems, zipStore, shareUrl, readShare, migrate, setPane, TARGETS, get rel() { return relRes; }, wav: b => encodeWav(b), midi: () => buildMidi(), history: () => history_, recordHit: (...a) => recordHit(...a), start: o => start(o), stop: () => stop(),
@@ -3388,7 +3427,7 @@ function useTake(id, quiet) {
   if (!t) { SAMPLE.data = null; SAMPLE.id = ''; SAMPLE.name = ''; SAMPLE.ver++; state.vox.take = ''; }
   else { Object.assign(SAMPLE, {data: t.data, rate: t.rate, name: t.name, id: t.id, bars: t.bars || 0, bpm: t.bpm || 0}); SAMPLE.ver++; state.vox.take = t.id; }
   if (!quiet) { state.vox.start = 0; state.vox.end = 1; }
-  renderVoxKnobs(); drawWave(); renderTakes(); changed({quiet: true});
+  renderVoxKnobs(); drawWave(); renderTakes(); changed({quiet: true, song: true});
 }
 /* Old single-sample API, still used by tests and project files from version 10. */
 function encodeSample() { return SAMPLE.data ? encodeTake({id: SAMPLE.id, name: SAMPLE.name, rate: SAMPLE.rate, data: SAMPLE.data, bars: SAMPLE.bars, bpm: SAMPLE.bpm}) : null; }
@@ -3865,7 +3904,7 @@ function renderPatBar() {
   const to = (rt.page + 1) % p.bars; $('#bar-copy').textContent = `Copy bar ${rt.page + 1} to ${to + 1}`;
   $('#pat-del').disabled = state.patterns.length === 1; $('#pat-dup').disabled = state.patterns.length >= MAX_PATS;
   $('#seq-title').textContent = `Pattern ${p.name}`;
-  $('#seq-sub').textContent = p.bars > 1 ? `Bar ${rt.page + 1} of ${p.bars}` : '';
+  secSub();
 }
 function setPage(b) { rt.page = b; renderPatBar(); renderGrids(); setNow(-1); }
 function pickPattern(k) { state.cur = k; rt.page = 0; setNow(-1); changed(); }
@@ -4046,8 +4085,85 @@ $('#ideas').addEventListener('click', e => {
   else if (g === 'drums') doIdea(() => IDEAS.drums(DRUM_IDEAS[i])); else if (g === 'fill') doIdea(() => IDEAS.fill()); else if (g === 'lead') doIdea(() => IDEAS.lead({k: b.dataset.k})); else doIdea(() => IDEAS.busier(g === 'busier'));
 });
 
+/* ---------- The sequencer inside the song ----------
+   A pattern is only part of what you hear in a song: each section switches some parts off, and adds recordings and effects
+   that belong to the song, not the pattern. In Song mode the rack shows one section with all of that, so it matches the Song view.
+   In Loop mode it shows the bare pattern, which is what Loop plays. */
+const LAYER_OF = {kick: 'kick', clap: 'drums', chat: 'drums', ohat: 'drums', perc: 'drums', bass: 'bass', stab: 'stab', lead: 'lead', vocal: 'vocal'};
+/* Does this pattern have anything to play on a layer? A layer can be on and still be silent. */
+function layerHas(p, id) {
+  if (id === 'vocal') return !!SAMPLE.data && (state.vox.mode === 'clip' ? state.vox.clipOn : p.vocal.some(v => v >= 0));
+  if (id === 'kick') return p.drums.kick.some(Boolean);
+  if (id === 'drums') return ['clap', ...HAT_ROWS].some(l => p.drums[l].some(Boolean));
+  return id === 'stab' ? p.stab.some(q => q.some(Boolean)) : p[id].some(v => v >= 0);
+}
+/* The section on show: the one picked last, as long as it plays the pattern being edited. */
+function viewSection() {
+  const xs = state.song.sections; if (state.mode !== 'song' || !xs.length) return null;
+  const plays = x => x && x.pat === state.cur, at = sectionAt(rt.songStart);
+  return [xs.find(x => x.id === rt.secView), at && at.sec, xs.find(plays)].find(plays) || null;
+}
+function showSection(id) {
+  const x = state.song.sections.find(q => q.id === id); if (!x) return; rt.secView = id;
+  if (state.cur !== x.pat) { state.cur = x.pat; rt.page = 0; setNow(-1); }
+}
+/* Changing what is on show is not an edit, so it never adds an undo step. */
+function justLooking(fn) { history_.commit(); fn(); history_.last = history_.snap(); changed(); }
+/* Picking a section by hand while the song plays stops the view from jumping back to the part that is playing. */
+function pickSection(id) {
+  const k = state.song.sections.findIndex(x => x.id === id); if (k < 0) return;
+  if (rt.playing && rt.playMode === 'song' && rt.follow) { rt.follow = false; storeFollow(); }
+  rt.sel = {kind: 'sec', id}; rt.songStart = secStarts()[k]; showSection(id);
+}
+const clipsIn = (st, bars) => state.song.clips.filter(c => c.bar < st + bars && c.bar + clipBarsOf(c) > st);
+const layerChips = x => LAYERS.map(l => `<button class="chip" style="--c:${l.c}" data-v="${l.id}" aria-pressed="${!!x.layers[l.id]}">${l.name}${x.layers[l.id] && !layerHas(state.patterns[x.pat] || P(), l.id) ? '<em>empty</em>' : ''}</button>`).join('');
+const fxSpan = (f, x) => f === 'roll' ? [Math.max(0, x.bars - 2), x.bars] : f === 'gap' ? [x.bars - .5, x.bars] : f === 'impact' ? [0, Math.min(1, x.bars)] : [0, x.bars];
+function secSub() {
+  const x = viewSection(), p = P(), st = x ? secStarts()[state.song.sections.indexOf(x)] : 0;
+  $('#seq-sub').textContent = [x ? `${SEC_TYPES[x.type].name}, song bars ${st + 1}\u2013${st + x.bars}` : '', p.bars > 1 ? `Bar ${rt.page + 1} of ${p.bars}` : ''].filter(Boolean).join(' \u00b7 ');
+}
+function renderSection() {
+  const xs = state.song.sections, x = viewSection(), song = state.mode === 'song', starts = secStarts(), pick = $('#sec-pick'), lanes = $('#sec-lanes'), parts = $('#sec-parts');
+  $('#beats').classList.toggle('in-song', !!x); secSub();
+  for (const [id, row] of Object.entries(rowEls)) row.classList.toggle('off', !!x && !x.layers[LAYER_OF[id]]);
+  pick.hidden = !xs.length; const keep = pick.scrollLeft;
+  pick.innerHTML = !xs.length ? '' : `<button data-sec="" aria-pressed="${!song}" title="Just the pattern, with every part on">Loop</button>` + xs.map((q, k) => { const n = clipsIn(starts[k], q.bars).length, T = SEC_TYPES[q.type]; return `<button data-sec="${q.id}" aria-pressed="${x === q}" aria-label="${T.name}, bars ${starts[k] + 1} to ${starts[k] + q.bars}${n ? ', has a recording' : ''}"${n ? ' title="Has a recording"' : ''}>${T.name}${n ? '<i></i>' : ''}</button>`; }).join('');
+  pick.scrollLeft = keep; const on = pick.querySelector('[aria-pressed="true"]');
+  if (on && rt.secShown !== on.dataset.sec) { rt.secShown = on.dataset.sec; pick.scrollLeft = on.offsetLeft - pick.offsetLeft - 60; }
+  lanes.hidden = !x; parts.hidden = !xs.length || (!x && !song && !state.song.clips.length);
+  if (!x) {
+    lanes.textContent = '';
+    parts.innerHTML = song ? `<p>Pattern ${P().name} is not used in the song yet. Pick a section above to see what plays there.</p>`
+      : `<p>Loop plays pattern ${P().name} by itself. Your song also has ${state.song.clips.length} recording${state.song.clips.length === 1 ? '' : 's'}: pick a section with a blue dot to see ${state.song.clips.length === 1 ? 'it' : 'them'}.</p>`;
+    return;
+  }
+  const st = starts[xs.indexOf(x)], T = SEC_TYPES[x.type], pc = v => (v / x.bars * 100).toFixed(3) + '%', every = x.bars > 16 ? 8 : x.bars > 8 ? 4 : x.bars > 4 ? 2 : 1;
+  const head = (n, ch, c) => `<div class="rowlabel rh" style="--c:${c}"><span class="rn"><i></i><span>${n}</span></span><button class="rb m" data-ch="${ch}" data-k="mute" aria-label="Mute ${n}" title="Mute" aria-pressed="${state.mix[ch].mute}">M</button><button class="rb s" data-ch="${ch}" data-k="solo" aria-label="Solo ${n}" title="Solo: hear only this" aria-pressed="${state.mix[ch].solo}">S</button></div>`;
+  let h = `<div class="grid"><span class="sl-cap">Song bar</span><div class="sl rule">${Array.from({length: Math.ceil(x.bars / every)}, (_, k) => `<span style="left:${pc(k * every)}">${st + k * every + 1}</span>`).join('')}<b id="sec-head" hidden></b></div></div>`;
+  const cs = clipsIn(st, x.bars), fx = Object.keys(FX_INFO).filter(f => x.fx[f]);
+  // One row for each lane of the Song view's audio lane, so overlapping recordings stay apart.
+  [0, 1].map(l => cs.filter(c => c.lane === l)).filter(l => l.length).forEach((l, k) => {
+    h += `<div class="grid">${k ? '<span></span>' : head('Recordings', 'audio', 'var(--vox)')}<div class="sl">` + l.map(c => { const t = TAKES.get(c.take), a = Math.max(0, c.bar - st), z = Math.min(x.bars, c.bar + clipBarsOf(c) - st), n = t ? esc(t.name) : 'Missing take'; return `<button data-clip="${c.id}" class="${t ? '' : 'missing'}" style="left:${pc(a)};width:${pc(z - a)}" title="Open in Song" aria-label="Recording ${n}, song bars ${st + Math.floor(a) + 1} to ${st + z}. Open in Song">${n}</button>`; }).join('') + '</div></div>';
+  });
+  fx.forEach((f, k) => { const [a, z] = fxSpan(f, x); h += `<div class="grid">${k ? '<span></span>' : head('Effects', 'fx', 'var(--cream-dim)')}<div class="sl"><span class="fxb" style="${z === x.bars && z - a < x.bars / 2 ? 'right:0;min-width:min(100%, 96px)' : `left:${pc(a)};min-width:min(100%, 72px)`};width:${pc(z - a)}" title="${FX_INFO[f][1]}">${FX_INFO[f][0]}</span></div></div>`; });
+  lanes.innerHTML = h;
+  const n = usesOf(x.pat);
+  // Follow normally sits with the bar pages, which a one-bar pattern does not have.
+  parts.innerHTML = `<span>Plays in this ${T.name}</span>${layerChips(x)}${P().bars === 1 ? `<button class="clr" data-follow aria-pressed="${rt.follow}" title="Show each section as it plays">Follow</button>` : ''}${n > 1 ? `<p>${n} sections share pattern ${P().name}, so changing its steps here changes them all.</p>` : ''}`;
+}
+$('#sec-pick').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  justLooking(() => { if (b.dataset.sec) pickSection(b.dataset.sec); setMode(b.dataset.sec ? 'song' : 'pattern'); });
+};
+$('#sec-parts').onclick = e => { if (e.target.closest('[data-follow]')) { $('#bar-follow').click(); renderSection(); return; } const b = e.target.closest('.chip'), x = viewSection(); if (b && x) { x.layers[b.dataset.v] = !x.layers[b.dataset.v]; changed(); } };
+$('#sec-lanes').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ch) { state.mix[b.dataset.ch][b.dataset.k] = !state.mix[b.dataset.ch][b.dataset.k]; changed(); return; }
+  rt.sel = {kind: 'clip', id: b.dataset.clip}; goPane('song'); renderSong(); $('#insp').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+};
+
 /* ---------- Transport: Loop or Song, live recording, metronome, position ---------- */
-function renderMode() { document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.mode ? 'true' : 'false')); renderPos(); }
+function renderMode() { document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.mode ? 'true' : 'false')); renderPos(); renderSection(); }
 function setMode(m) { if (state.mode === m) return; state.mode = m; renderMode(); if (rt.playing && !rec) { stop(); start(); } changed({quiet: true}); }
 $('#mode').onclick = e => { const m = e.target.dataset.mode; if (m) setMode(m); };
 const METRO_KEY = 'edm-maker-metro'; try { rt.metro = localStorage.getItem(METRO_KEY) === '1'; } catch (e) {}
@@ -4107,6 +4223,7 @@ function addClip(takeId, bar) {
   const span = takeSpanBars(take), over = c => c.bar < bar + span && bar < c.bar + clipBarsOf(c);
   const lane = state.song.clips.some(c => c.lane === 0 && over(c)) && !state.song.clips.some(c => c.lane === 1 && over(c)) ? 1 : 0;
   const c = {id: newId('c'), take: takeId, bar: Math.max(0, bar | 0), times: 1, gain: 1, lane};
+  const at = sectionAt(c.bar); if (at) showSection(at.sec.id);
   state.song.clips.push(c); rt.sel = {kind: 'clip', id: c.id}; changed(); return c;
 }
 function shapeMini(sh) { const tot = sh.secs.reduce((a, [, b]) => a + b, 0); return `<span class="mini">${sh.secs.map(([t, b]) => `<i style="flex:${b};background:${SEC_TYPES[t].c}" title="${SEC_TYPES[t].name}"></i>`).join('')}</span><small>${tot} bars · ${fmtTime(tot * barSec())}</small>`; }
@@ -4125,7 +4242,7 @@ function renderSong() {
   $('#tl-ruler').innerHTML = r + `<em style="left:${total * ppb}px" title="End of song">End</em>`;
   $('#tl-secs').innerHTML = xs.map((x, k) => {
     const T = SEC_TYPES[x.type], sel = rt.sel.kind === 'sec' && rt.sel.id === x.id, w = x.bars * ppb - 3, pn = (state.patterns[x.pat] || P()).name;
-    return `<button class="tsec${sel ? ' sel' : ''}${rt.loopSec === x.id ? ' looped' : ''}" data-id="${x.id}" style="left:${starts[k] * ppb}px;width:${w}px;--c:${T.c}" aria-pressed="${sel}" aria-label="${T.name}, bars ${starts[k] + 1} to ${starts[k] + x.bars}, pattern ${pn}"><b>${w > 64 ? T.name : w > 22 ? T.name.slice(0, 3) : ''}</b><small>${w > 46 ? pn + ' · ' + x.bars : w > 22 ? pn : ''}</small><span class="lyr" aria-hidden="true">${LAYERS.map(l => `<em style="--c:${l.c}" class="${x.layers[l.id] ? 'on' : ''}"></em>`).join('')}</span>${Object.keys(FX_INFO).some(f => x.fx[f]) && w > 30 ? '<span class="fxm" aria-hidden="true">FX</span>' : ''}</button>`;
+    return `<button class="tsec${sel ? ' sel' : ''}${rt.loopSec === x.id ? ' looped' : ''}" data-id="${x.id}" style="left:${starts[k] * ppb}px;width:${w}px;--c:${T.c}" aria-pressed="${sel}" aria-label="${T.name}, bars ${starts[k] + 1} to ${starts[k] + x.bars}, pattern ${pn}"><b>${w > 64 ? T.name : w > 22 ? T.name.slice(0, 3) : ''}</b><small>${w > 46 ? pn + ' · ' + x.bars : w > 22 ? pn : ''}</small><span class="lyr" aria-hidden="true">${LAYERS.map(l => `<em style="--c:${l.c}" class="${x.layers[l.id] && layerHas(state.patterns[x.pat] || P(), l.id) ? 'on' : ''}"></em>`).join('')}</span>${Object.keys(FX_INFO).some(f => x.fx[f]) && w > 30 ? '<span class="fxm" aria-hidden="true">FX</span>' : ''}</button>`;
   }).join('');
   $('#tl-audio').innerHTML = state.song.clips.map(c => {
     const t = TAKES.get(c.take), span = takeSpanBars(t), sel = rt.sel.kind === 'clip' && rt.sel.id === c.id, w = clipBarsOf(c) * ppb - 3;
@@ -4141,7 +4258,7 @@ function inspSection(x, k) {
    <div class="irow"><span>Type</span><div class="seg" data-g="type">${Object.entries(SEC_TYPES).map(([id, t]) => `<button data-v="${id}" aria-pressed="${x.type === id}">${t.name}</button>`).join('')}</div></div>
    <div class="irow"><span>Pattern</span><div class="seg" data-g="pat">${state.patterns.map((p, i) => `<button data-v="${i}" aria-pressed="${x.pat === i}" aria-label="Pattern ${p.name}">${p.name}</button>`).join('')}</div><button class="linkish" data-a="edit">Edit pattern ${(state.patterns[x.pat] || P()).name}</button></div>
    <div class="irow"><span>Length</span><div class="stepper"><button data-a="shorter" aria-label="Shorter">&minus;</button><output>${x.bars} bar${x.bars > 1 ? 's' : ''}</output><button data-a="longer" aria-label="Longer">+</button></div><span class="note">${fmtTime(x.bars * barSec())}</span></div>
-   <div class="irow"><span>Layers</span><div class="chips" data-g="layers">${LAYERS.map(l => `<button class="chip" style="--c:${l.c}" data-v="${l.id}" aria-pressed="${!!x.layers[l.id]}">${l.name}</button>`).join('')}</div></div>
+   <div class="irow"><span>Layers</span><div class="chips" data-g="layers">${layerChips(x)}</div></div>
    <div class="irow"><span>Effects</span><div class="chips" data-g="fx">${Object.entries(FX_INFO).map(([id, [n, d]]) => `<button class="chip" style="--c:var(--mustard)" data-v="${id}" aria-pressed="${!!x.fx[id]}" title="${d}">${n}</button>`).join('')}</div></div>
    <div class="irow"><span></span><div class="seg acts"><button data-a="left"${k === 0 ? ' disabled' : ''}>&#9664; Earlier</button><button data-a="right"${k === xs.length - 1 ? ' disabled' : ''}>Later &#9654;</button><button data-a="dup">Duplicate</button><button data-a="del">Delete</button></div></div>`;
 }
@@ -4168,14 +4285,14 @@ $('#insp').onclick = e => {
   if (rt.sel.kind === 'sec') {
     const k = xs.findIndex(x => x.id === rt.sel.id); if (k < 0) return; const x = xs[k], st = secStarts()[k];
     if (g === 'type') { const T = SEC_TYPES[v]; x.type = v; x.layers = {...T.layers}; x.fx = newSection(v).fx; changed(); toast(`Now a ${T.name}. Its layers and effects were set to suit it.`); }
-    else if (g === 'pat') { x.pat = +v; changed(); }
+    else if (g === 'pat') { const seen = viewSection() === x; x.pat = +v; if (seen) showSection(x.id); changed(); }
     else if (g === 'layers') { x.layers[v] = !x.layers[v]; changed(); }
     else if (g === 'fx') { x.fx[v] = !x.fx[v]; changed(); }
     else if (a === 'shorter' || a === 'longer') { const ch = SEC_BAR_CHOICES, i = ch.findIndex(n => n >= x.bars); x.bars = a === 'longer' ? ch[Math.min(ch.length - 1, (ch[i] === x.bars ? i : i - 1) + 1)] : ch[Math.max(0, (i < 0 ? ch.length : i) - 1)]; changed(); }
     else if (a === 'left' || a === 'right') { const j = k + (a === 'left' ? -1 : 1); [xs[k], xs[j]] = [xs[j], xs[k]]; rt.songStart = secStarts()[j]; changed(); }
     else if (a === 'dup') { const c = JSON.parse(JSON.stringify(x)); c.id = newId('s'); xs.splice(k + 1, 0, c); rt.sel = {kind: 'sec', id: c.id}; changed(); toast(`${SEC_TYPES[x.type].name} duplicated`); }
     else if (a === 'del') { xs.splice(k, 1); const n = xs[Math.min(k, xs.length - 1)]; rt.sel = n ? {kind: 'sec', id: n.id} : {kind: '', id: ''}; if (rt.loopSec === x.id) rt.loopSec = ''; rt.songStart = Math.min(rt.songStart, Math.max(0, songBars() - 1)); changed(); undoToast(`${SEC_TYPES[x.type].name} deleted`); }
-    else if (a === 'edit') { pickPattern(x.pat); goPane('beats'); $('#beats').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    else if (a === 'edit') { justLooking(() => { pickSection(x.id); if (!rt.playing) setMode('song'); }); goPane('beats'); $('#beats').scrollIntoView({behavior: 'smooth', block: 'start'}); }
     else if (a === 'play') playFrom(st);
     else if (a === 'loop') { rt.loopSec = rt.loopSec === x.id ? '' : x.id; if (rt.loopSec) playFrom(st); else renderSong(); }
     return;
@@ -4199,13 +4316,13 @@ $('#song-add').onchange = e => {
 };
 $('#tl-secs').onclick = e => {
   const b = e.target.closest('.tsec'); if (!b) return; const k = state.song.sections.findIndex(x => x.id === b.dataset.id);
-  rt.sel = {kind: 'sec', id: b.dataset.id}; rt.songStart = secStarts()[k]; renderSong();
-  // Show this section's pattern in the sequencer above, ready to edit.
-  const pat = state.song.sections[k].pat; if (pat !== state.cur && !(rt.playing && rt.playMode === 'pattern')) pickPattern(pat);
+  // Show this section in the sequencer above, ready to edit. A loop that is playing carries on undisturbed.
+  if (rt.playing && rt.playMode === 'pattern') { rt.sel = {kind: 'sec', id: b.dataset.id}; rt.songStart = secStarts()[k]; renderSong(); return; }
+  justLooking(() => { pickSection(b.dataset.id); setMode('song'); });
 };
 $('#tl-ruler').onclick = e => {
   if (!rt.ppb) return; const r = $('#tl').getBoundingClientRect(), bar = Math.max(0, Math.min(songBars() - 1, Math.floor((e.clientX - r.left) / rt.ppb)));
-  if (rt.playing && rt.playMode === 'song') playFrom(bar); else { rt.songStart = bar; renderPos(); }
+  if (rt.playing && rt.playMode === 'song') playFrom(bar); else { rt.songStart = bar; const at = sectionAt(bar); if (at && !rt.playing) justLooking(() => showSection(at.sec.id)); else renderPos(); }
 };
 /* Drag recordings along the audio lane (snaps to bars; drag down or up to change lane). */
 $('#tl-audio').addEventListener('pointerdown', e => {
