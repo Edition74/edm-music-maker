@@ -10,7 +10,7 @@ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required
 const ctx=await b.newContext({viewport:{width:1440,height:900},permissions:['microphone']});
 const p=await ctx.newPage();for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const x=await f(...a);await p.evaluate(()=>window.__edm&&__edm.setPane('all'));return x;};}p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 await p.goto(url);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('edm-maker-rec',JSON.stringify({len:'free',beat:false}));});await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('15'),'version label shows 15');
+ok((await p.textContent('#build-foot')).includes('16'),'version label shows 16');
 // devices listed with labels after permission
 let opts=await p.$$eval('#mic-sel option',o=>o.map(x=>x.value+'='+x.textContent));console.log('options',JSON.stringify(opts));
 ok(opts.length>=2,'microphones listed');
@@ -41,10 +41,10 @@ await p.click('#rec');await p.waitForTimeout(1500);await p.click('#rec');await p
 ok((await p.textContent('#vox-msg')).includes('silent'),'silent take rejected: '+(await p.textContent('#vox-msg')).slice(0,50));
 ok(await p.evaluate(()=>__edm.SAMPLE.ver)===before,'silent take not stored');
 await p.reload();await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('#voice').scrollIntoView());await p.click('#mic-test');await p.waitForTimeout(800);await p.screenshot({path:'n-desk.png'});await p.click('#mic-test');
-for(const skin of ['seventies','wave']){
+for(const skin of ['dark','light','seventies','wave']){
  const ph=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  ph.on('pageerror',e=>errs.push('ph '+e.message));
- await ph.goto(url);await ph.evaluate(s=>{localStorage.clear();localStorage.setItem('edm-maker-skin',s)},skin);await ph.reload();await ph.waitForTimeout(500);
+ await ph.goto(url);await ph.evaluate(s=>{localStorage.clear();localStorage.setItem('edm-maker-theme',s)},skin);await ph.reload();await ph.waitForTimeout(500);
  await ph.evaluate(()=>setPane('sound'));await ph.evaluate(()=>document.querySelector('#voice').scrollIntoView());
  await ph.tap('#mic-test');await ph.waitForTimeout(800);
  ok(await ph.evaluate(()=>document.documentElement.scrollWidth-innerWidth)===0,skin+' phone no overflow');

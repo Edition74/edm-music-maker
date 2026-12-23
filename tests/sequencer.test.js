@@ -3,8 +3,8 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 // fills, shifts, mute and solo per row, shortcuts, and old projects.
 // Run: cd tests && node sequencer.test.js  (needs Playwright and Chromium)
 const src=fs.readFileSync(path.join(__dirname,'..','src','app.html'),'utf8');
-fs.writeFileSync(__dirname+'/page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style></head><body>'+src+'</body></html>');
-const url='file://'+__dirname+'/page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
+fs.writeFileSync(__dirname+'/sequencer-page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style></head><body>'+src+'</body></html>');
+const url='file://'+__dirname+'/sequencer-page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
 (async()=>{
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const errs=[];
 const open=async o=>{const c=await b.newContext(o);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await p.waitForTimeout(400);return p;};
