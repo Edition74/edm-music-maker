@@ -5,8 +5,8 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#2a1a12",
- "theme_color": "#2a1a12",
+ "background_color": "#121417",
+ "theme_color": "#1b1e23",
  "description": "Learn to make electronic music, one step at a time.",
  "icons": [
   {

@@ -8,7 +8,7 @@ out = os.path.join(R, 'docs'); os.makedirs(out, exist_ok=True)
 ver = hashlib.sha1(src.encode()).hexdigest()[:10]
 head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-  '<meta name="theme-color" content="#2a1a12"><meta name="description" content="Learn to make electronic music, one step at a time.">'
+  '<meta name="theme-color" content="#1b1e23"><meta name="description" content="Learn to make electronic music, one step at a time.">'
   '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">'
   '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
   '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
@@ -19,7 +19,7 @@ sw_reg = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:'
   "addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{}))}</script>")
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(head + src + sw_reg + '</body></html>')
 json.dump({"name": "EDM Music Maker", "short_name": "EDM Maker", "start_url": "./", "scope": "./", "display": "standalone",
-  "orientation": "any", "background_color": "#2a1a12", "theme_color": "#2a1a12",
+  "orientation": "any", "background_color": "#121417", "theme_color": "#1b1e23",
   "description": "Learn to make electronic music, one step at a time.",
   "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
@@ -37,14 +37,12 @@ self.addEventListener('fetch', e => {{
 }});
 """)
 def icon(size, pad):
-    im = Image.new('RGB', (size, size), (42, 26, 18)); d = ImageDraw.Draw(im)
-    cols = [(201, 74, 42), (226, 122, 43), (227, 168, 52), (138, 154, 74)]
-    inner = size * (1 - 2 * pad); x0 = size * pad; bw = inner / 4 * .62; gap = inner / 4
-    for i, c in enumerate(cols):
-        x = x0 + i * gap + (gap - bw) / 2; h = inner * (.55 + .15 * ((i + 1) % 2)); y = size / 2 - h / 2
-        d.rounded_rectangle([x, y, x + bw, y + h], radius=bw / 2, fill=c)
-    return im
-icon(192, .16).save(os.path.join(out, 'icon-192.png')); icon(512, .16).save(os.path.join(out, 'icon-512.png'))
-icon(512, .26).save(os.path.join(out, 'icon-maskable-512.png')); icon(180, .14).save(os.path.join(out, 'apple-touch-icon.png'))
+    """The mark: an E made of sequencer steps. Drawn at 4x, then reduced, for clean edges. Same shapes as .mark in src/app.html."""
+    S = size * 4; im = Image.new('RGB', (S, S), (18, 20, 23)); d = ImageDraw.Draw(im); k = S * (1 - 2 * pad) / 34; o = S * pad
+    for x, y, w, c in [(0, 1, 34, (255, 106, 61)), (0, 12.75, 16, (255, 193, 69)), (19, 12.75, 8.5, (243, 245, 247)), (0, 24.5, 34, (37, 205, 184))]:
+        d.rounded_rectangle([o + x * k, o + y * k, o + (x + w) * k, o + (y + 8.5) * k], radius=2.6 * k, fill=c)
+    return im.resize((size, size), Image.LANCZOS)
+icon(192, .2).save(os.path.join(out, 'icon-192.png')); icon(512, .2).save(os.path.join(out, 'icon-512.png'))
+icon(512, .28).save(os.path.join(out, 'icon-maskable-512.png')); icon(180, .2).save(os.path.join(out, 'apple-touch-icon.png'))
 open(os.path.join(out, '.nojekyll'), 'w').close()
 print('built', ver)

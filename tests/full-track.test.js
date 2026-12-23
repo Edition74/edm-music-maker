@@ -4,8 +4,8 @@ const {chromium}=require('playwright');const fs=require('fs');
 const SRC=require('path').join(__dirname,'..','src','app.html');
 (async()=>{
 const src=fs.readFileSync(SRC,'utf8');
-fs.writeFileSync(__dirname+'/page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>'+src+'</body></html>');
-const url='file://'+__dirname+'/page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
+fs.writeFileSync(__dirname+'/full-track-page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>'+src+'</body></html>');
+const url='file://'+__dirname+'/full-track-page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 const ctx=await b.newContext({viewport:{width:1440,height:900},permissions:['microphone']});
 const p=await ctx.newPage();for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const x=await f(...a);await p.evaluate(()=>window.__edm&&__edm.setPane('all'));return x;};}const errs=[];
@@ -16,7 +16,7 @@ await p.goto(url);await p.evaluate(v=>{localStorage.clear();localStorage.setItem
 let r=await p.evaluate(()=>({v:__edm.state.v,n:__edm.state.patterns.length,kick:__edm.P().drums.kick.filter(Boolean).length,bass:__edm.P().bass[0],bpm:__edm.state.bpm,idx:__edm.state.lesson.idx,mix:Object.keys(__edm.state.mix).length}));
 ok(r.v===2&&r.n===1&&r.kick===4&&r.bass===7&&r.bpm===126&&r.idx===3&&r.mix===9,'v10 save migrates to patterns: '+JSON.stringify(r));
 await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('15'),'version label shows 15');
+ok((await p.textContent('#build-foot')).includes('16'),'version label shows 16');
 // --- example: 2 patterns + radio edit
 await p.evaluate(()=>document.querySelector('#demo').click());await p.waitForTimeout(300);
 r=await p.evaluate(()=>({n:__edm.state.patterns.length,bars:__edm.state.patterns.map(x=>x.bars),secs:__edm.state.song.sections.map(x=>x.type+x.bars+':'+x.pat),total:__edm.songBars(),mode:__edm.state.mode}));
@@ -163,9 +163,9 @@ ok(r.clips===nc+1&&r.last.bar===16,'song-mode take lands at bar 17: '+r.msg);
 // phone
 console.log('errors',JSON.stringify(errs));if(errs.length)fail++;
 await p.screenshot({path:__dirname+'/desk.png'});
-for(const skin of ['seventies','wave']){
+for(const skin of ['dark','light','seventies','wave']){
  const ph=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});ph.on('pageerror',e=>errs.push('ph '+e.message));
- await ph.goto(url);await ph.evaluate(s=>{localStorage.clear();localStorage.setItem('edm-maker-skin',s)},skin);await ph.reload();await ph.waitForTimeout(500);
+ await ph.goto(url);await ph.evaluate(s=>{localStorage.clear();localStorage.setItem('edm-maker-theme',s)},skin);await ph.reload();await ph.waitForTimeout(500);
  await ph.evaluate(()=>document.querySelector('#demo').click());await ph.tap('[data-go=song]');await ph.waitForTimeout(300);await ph.tap('#tl-secs .tsec:nth-child(3)');await ph.waitForTimeout(200);
  ok(await ph.evaluate(()=>document.documentElement.scrollWidth-innerWidth)===0,skin+' phone: Song pane has no page overflow');
  await ph.screenshot({path:__dirname+`/ph-song-${skin}.png`,fullPage:true});

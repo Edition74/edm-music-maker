@@ -2,8 +2,8 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 // Version 14: keys and scales, accents, ideas, part links, mastering, stems, share links, safe loading, workspaces.
 // Run: cd tests && node release.test.js  (needs Playwright and Chromium)
 const src=fs.readFileSync(path.join(__dirname,'..','src','app.html'),'utf8');
-fs.writeFileSync(__dirname+'/page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>'+src+'</body></html>');
-const url='file://'+__dirname+'/page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
+fs.writeFileSync(__dirname+'/release-page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>'+src+'</body></html>');
+const url='file://'+__dirname+'/release-page.html';let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++;};
 (async()=>{
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const errs=[];const open=async o=>{const p=await b.newPage(o||{viewport:{width:1440,height:950}});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});return p;};
@@ -86,7 +86,7 @@ await p.fill('#rel-title','Night Bus');await p.fill('#rel-artist','Edda');ok(awa
 await p.click('#bpm-up');await p.waitForTimeout(600);ok(await p.isDisabled('#rel-wav')&&/changed/.test(await p.textContent('#rel-msg')),'changing the music asks for a new check');
 await p.click('#bpm-down');await p.waitForTimeout(600);ok(await p.isEnabled('#rel-wav'),'changing it back makes the check good again');
 // --- phone
-for(const skin of ['seventies','wave']){const m=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});await m.goto(url);await m.click('#more summary');await m.click(`#skin [data-skin=${skin}]`);await m.click('#more summary');await m.waitForTimeout(300);await m.evaluate(()=>document.querySelector('#demo').click());const o=[];for(const v of ['song','beats','sound','mix','release']){await m.tap(`[data-go=${v}]`);await m.waitForTimeout(80);o.push(await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${__dirname}/ph-${skin}-${v}.png`});}
+for(const skin of ['dark','light','seventies','wave']){const m=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});await m.goto(url);await m.click('#more summary');await m.click(`#skin [data-skin=${skin}]`);await m.click('#more summary');await m.waitForTimeout(300);await m.evaluate(()=>document.querySelector('#demo').click());const o=[];for(const v of ['song','beats','sound','mix','release']){await m.tap(`[data-go=${v}]`);await m.waitForTimeout(80);o.push(await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${__dirname}/ph-${skin}-${v}.png`});}
   ok(o.every(x=>x<=0),skin+' phone: nothing overflows '+o.join());ok(await m.evaluate(()=>document.querySelector('.masthead').offsetHeight)<=125,skin+' phone: header is two rows');}
 }
 ok(!errs.length,'no page errors '+errs.join(' | '));

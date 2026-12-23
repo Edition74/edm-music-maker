@@ -2,8 +2,8 @@
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{
 const src=fs.readFileSync(require('path').join(__dirname,'..','src','app.html'),'utf8');
-fs.writeFileSync('page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body>'+src+'</body></html>');
-const url='file://'+process.cwd()+'/page.html';const errs=[];let fail=0;
+fs.writeFileSync('vocal-page.html','<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body>'+src+'</body></html>');
+const url='file://'+process.cwd()+'/vocal-page.html';const errs=[];let fail=0;
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 const p=await b.newPage({viewport:{width:1440,height:900}});for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const x=await f(...a);await p.evaluate(()=>window.__edm&&__edm.setPane('all'));return x;};}
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
@@ -51,10 +51,10 @@ await p.evaluate(()=>{const s={v:1,bpm:124,swing:0,drums:{kick:Array(16).fill(fa
 console.log('migrated',await p.evaluate(()=>JSON.stringify({m:__edm.state.vox.mode,on:__edm.state.vox.clipOn})));
 await p.evaluate(()=>{setBpm(124);document.querySelector('#vocal-head').scrollIntoView()});await p.screenshot({path:'m-desk-clip.png'});
 await p.evaluate(()=>setBpm(70));await p.screenshot({path:'m-desk-clip70.png'});
-for(const skin of ['seventies','wave']){
+for(const skin of ['dark','light','seventies','wave']){
  const ph=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
  ph.on('pageerror',e=>errs.push('ph '+e.message));
- await ph.goto(url);await ph.evaluate(s=>{localStorage.clear();localStorage.setItem('edm-maker-skin',s)},skin);await ph.reload();await ph.waitForTimeout(400);
+ await ph.goto(url);await ph.evaluate(s=>{localStorage.clear();localStorage.setItem('edm-maker-theme',s)},skin);await ph.reload();await ph.waitForTimeout(400);
  await ph.evaluate(()=>setPane('sound'));await ph.tap('#rec');await ph.waitForTimeout(2500);await ph.tap('#rec');await ph.waitForTimeout(1000);
  await ph.tap('#vox-add');await ph.waitForTimeout(900);
  console.log(skin,'pane',await ph.evaluate(()=>document.body.dataset.show),'clipOn',await ph.evaluate(()=>__edm.state.vox.clipOn),'overflow',await ph.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
