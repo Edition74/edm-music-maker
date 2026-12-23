@@ -1,4 +1,4 @@
-# EDM Music Maker (proof of concept)
+# Beatologist (proof of concept)
 
 A step sequencer studio that takes you from your first beat to a finished track. The sequencer is the home screen, with every track on one grid. Step-by-step lessons are there when you want them: press **Tutor**.
 
@@ -8,7 +8,7 @@ Open the link on your phone or computer. Allow the microphone when you first pre
 
 ## Design
 
-The interface is neutral and colour always means a sound: each track family has one hue, used on its steps, knobs, fader and sounds. Selected controls are plain black or white. The mark is an E made of sequencer steps.
+The interface is neutral and colour always means a sound: each track family has one hue, used on its steps, knobs, fader and sounds. Selected controls are plain black or white. The mark is built from sequencer steps.
 
 Themes are sets of CSS variables near the end of the style block in `src/app.html`. **Dark** is the default and **Light** shares its look. **70s** and **80s** are the earlier retro skins, under More > Theme.
 

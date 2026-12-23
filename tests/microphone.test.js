@@ -10,7 +10,7 @@ const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required
 const ctx=await b.newContext({viewport:{width:1440,height:900},permissions:['microphone']});
 const p=await ctx.newPage();for(const k of ['goto','reload']){const f=p[k].bind(p);p[k]=async(...a)=>{const x=await f(...a);await p.evaluate(()=>window.__edm&&__edm.setPane('all'));return x;};}p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});
 await p.goto(url);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('edm-maker-rec',JSON.stringify({len:'free',beat:false}));});await p.reload();await p.waitForTimeout(600);
-ok((await p.textContent('#build-foot')).includes('16'),'version label shows 16');
+ok((await p.textContent('#build-foot')).includes('17'),'version label shows 17');
 // devices listed with labels after permission
 let opts=await p.$$eval('#mic-sel option',o=>o.map(x=>x.value+'='+x.textContent));console.log('options',JSON.stringify(opts));
 ok(opts.length>=2,'microphones listed');

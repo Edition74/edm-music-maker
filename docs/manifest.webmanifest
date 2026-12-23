@@ -1,6 +1,6 @@
 {
- "name": "EDM Music Maker",
- "short_name": "EDM Maker",
+ "name": "Beatologist",
+ "short_name": "Beatologist",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

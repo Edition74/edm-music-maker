@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b1e23"><meta name="description" content="Learn to make electronic music, one step at a time."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EDM Maker"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body><title>EDM Music Maker</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b1e23"><meta name="description" content="Learn to make electronic music, one step at a time."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Beatologist"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body><title>Beatologist</title>
 <script>/* Set the theme before the first paint, so nobody sees a flash of the wrong one. */
 { let t = ''; try { t = localStorage.getItem('edm-maker-theme') || ''; } catch (e) {} if (!['dark', 'light', 'seventies', 'wave'].includes(t)) t = 'dark'; document.documentElement.dataset.skin = t; document.documentElement.dataset.look = t === 'dark' || t === 'light' ? 'modern' : 'retro'; }</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -893,6 +893,12 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
 [data-skin="wave"] .side .brand small{color:#00E0C6}
 [data-skin="wave"] .side .panes button{font-size:9.5px}
 
+/* The name in the rail, and the mark alone on phones */
+.side .brand b{font-size:12.5px}
+[data-skin="wave"] .side .brand b{font-size:7.5px}
+.mark-xs{display:none}
+@media (min-width: 380px) and (max-width: 560px){ .masthead .mark-xs{display:block;width:28px;height:28px;flex:none;margin-right:auto} }
+
 /* ===== The modern look (Dark and Light). The interface is neutral; colour always means a sound.
    Every track owns one hue, used on its steps, knobs, fader, song layers and sounds. Selected controls use --sel, never a hue. ===== */
 :root[data-skin="dark"]{
@@ -924,7 +930,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
 [data-look="modern"] :focus-visible{outline-color:var(--cream)}
 [data-look="modern"] ::selection{background:var(--cream);color:var(--espresso)}
 [data-look="modern"] h2{font-weight:700;font-size:18px;font-stretch:112%;letter-spacing:-.01em}
-[data-look="modern"] .side .brand b{font-weight:800;font-stretch:125%;letter-spacing:-.02em}
+[data-look="modern"] .side .brand b{font-weight:800;font-stretch:104%;letter-spacing:-.02em}
 [data-look="modern"] .side .brand small{font-stretch:94%;letter-spacing:0}
 [data-look="modern"] :is(.lbl,.eyebrow,.lib-h,.kn.mini .kl){text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--cream-dim)}
 [data-look="modern"] .kn.mini .kl{font-size:11px}
@@ -1105,7 +1111,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
 </style>
 
 <div class="side">
-  <div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="4" width="34" height="8.5" rx="2.6" style="fill:var(--m1)"/><rect x="3" y="15.75" width="16" height="8.5" rx="2.6" style="fill:var(--m2)"/><rect x="22" y="15.75" width="8.5" height="8.5" rx="2.6" style="fill:var(--m3)"/><rect x="3" y="27.5" width="34" height="8.5" rx="2.6" style="fill:var(--m4)"/></svg><b>EDM<small>Music Maker</small></b></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="2" width="23" height="6" rx="2.6" style="fill:var(--m1)"/><rect x="5" y="9.5" width="8.5" height="6" rx="2.6" style="fill:var(--m1)"/><rect x="26.5" y="9.5" width="8.5" height="6" rx="2.6" style="fill:var(--m2)"/><rect x="5" y="17" width="8.5" height="6" rx="2.6" style="fill:var(--m2)"/><rect x="15" y="17" width="13" height="6" rx="2.6" style="fill:var(--m3)"/><rect x="5" y="24.5" width="8.5" height="6" rx="2.6" style="fill:var(--m4)"/><rect x="26.5" y="24.5" width="8.5" height="6" rx="2.6" style="fill:var(--m2)"/><rect x="5" y="32" width="23" height="6" rx="2.6" style="fill:var(--m4)"/></svg><b>Beatologist</b></div>
   <nav class="panes" role="tablist" aria-label="Workspace">
     <button role="tab" data-go="beats" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="4.5" rx="1.2" class="f"/><rect x="9.5" y="4" width="5" height="4.5" rx="1.2" class="g"/><rect x="16" y="4" width="5" height="4.5" rx="1.2" class="f"/><rect x="3" y="10" width="5" height="4.5" rx="1.2" class="g"/><rect x="9.5" y="10" width="5" height="4.5" rx="1.2" class="f"/><rect x="16" y="10" width="5" height="4.5" rx="1.2" class="g"/><rect x="3" y="16" width="5" height="4.5" rx="1.2" class="g"/><rect x="9.5" y="16" width="5" height="4.5" rx="1.2" class="g"/><rect x="16" y="16" width="5" height="4.5" rx="1.2" class="f"/></svg><span>Sequencer</span></button>
     <button role="tab" data-go="song" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h8M14.5 7h6M3.5 12h4M10.5 12h10M3.5 17h11M17.5 17h3" stroke-width="3"/></svg><span>Song</span></button>
@@ -1120,6 +1126,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
 
 <header class="top">
 <div class="masthead">
+  <svg class="mark mark-xs" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="2" width="23" height="6" rx="2.6" style="fill:var(--m1)"/><rect x="5" y="9.5" width="8.5" height="6" rx="2.6" style="fill:var(--m1)"/><rect x="26.5" y="9.5" width="8.5" height="6" rx="2.6" style="fill:var(--m2)"/><rect x="5" y="17" width="8.5" height="6" rx="2.6" style="fill:var(--m2)"/><rect x="15" y="17" width="13" height="6" rx="2.6" style="fill:var(--m3)"/><rect x="5" y="24.5" width="8.5" height="6" rx="2.6" style="fill:var(--m4)"/><rect x="26.5" y="24.5" width="8.5" height="6" rx="2.6" style="fill:var(--m2)"/><rect x="5" y="32" width="23" height="6" rx="2.6" style="fill:var(--m4)"/></svg>
   <div class="undo" role="group" aria-label="Undo and redo"><button class="btn" id="undo" title="Undo (Ctrl or Cmd + Z)" aria-label="Undo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5L3 9.5 8 14M3.5 9.5H12a5 5 0 010 10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" id="redo" title="Redo (Ctrl or Cmd + Shift + Z)" aria-label="Redo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l5 4.5-5 4.5M16.5 9.5H8a5 5 0 000 10h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <button class="btn" id="proj-open">Projects</button>
   <button class="btn tutor-btn" id="tutor" aria-pressed="false" title="Step-by-step lessons and mix tips. Off until you want them."><i aria-hidden="true"></i>Tutor</button>
@@ -1336,7 +1343,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
         </div>
         <div class="vox-knobs" id="vox-knobs"></div>
         <div id="takes-wrap" hidden><h3 class="lib-h">Your takes</h3><ul class="takes" id="takes"></ul></div>
-        <p class="build-foot" id="build-foot">App version 16 (23 Dec 2026)</p>
+        <p class="build-foot" id="build-foot">App version 17 (23 Dec 2026)</p>
       </section>
     </div>
     <div class="lower" data-pane="sound mix">
@@ -3134,7 +3141,7 @@ $('#demo').onclick = () => {
 };
 
 window.__edm = {
-  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '16 (23 Dec 2026)', setTutor: (...a) => setTutor(...a), selectTrack: (...a) => selectTrack(...a), stepPlays: (...a) => stepPlays(...a), buildMidi: () => buildMidi(), applyProject: o => applyProject(o),
+  get state() { return state; }, rt, LESSON, SAMPLE, setSample: (...a) => setSample(...a), encodeSample, decodeSample, snapshot: () => snapshot(), clipBars: s => clipBars(s || state), voxSeconds: s => voxSeconds(s || state), BUILD: '17 (23 Dec 2026)', setTutor: (...a) => setTutor(...a), selectTrack: (...a) => selectTrack(...a), stepPlays: (...a) => stepPlays(...a), buildMidi: () => buildMidi(), applyProject: o => applyProject(o),
   P: () => P(), get TAKES() { return TAKES; }, songBars: () => songBars(), sectionAt: b => sectionAt(b), applyShape: (k, q) => applyShape(k, q), addClip: (id, bar) => addClip(id, bar), addTake: (d, r, n, m) => addTake(d, r, n, m),
   noteOn: (...a) => noteOn(...a), noteOff: k => noteOff(k), onMidi: d => onMidi({data: d}), detectPitch: (d, r) => detectPitch(d, r), resample: id => resample(id), captureNotes: () => captureNotes(), usedTakes: () => usedTakes(), get MYS() { return MYS; }, libItems: t => libItems(t), COURSES,
   songStep, renderOffline: (m, b, o) => renderOffline(m, b, null, o), masterBuffer, loudness, peaksOf, limit, balance, buildStems, zipStore, shareUrl, readShare, migrate, setPane, TARGETS, get rel() { return relRes; }, wav: b => encodeWav(b), midi: () => buildMidi(), history: () => history_, recordHit: (...a) => recordHit(...a), start: o => start(o), stop: () => stop(),
@@ -3334,6 +3341,7 @@ function useGenre(n, withPattern) {
 
 /* ---------- Voice sampler ---------- */
 const SAMPLE_KEY = 'edm-maker-sample', MAX_SEC = 120;
+const APP_NAME = 'Beatologist';
 const APP_URL = 'https://edition74.github.io/edm-music-maker/';
 /* ---------- Takes: every recording or import is kept in this browser (IndexedDB), so long takes don't fill up storage ---------- */
 const TAKES = new Map();
@@ -3525,7 +3533,7 @@ function showMicError(e) {
   const msg = $('#vox-msg'), r = micError(e);
   if (r.preview) {
     msg.textContent = 'This preview window can’t use the microphone. Open the app version to record: ';
-    const a = document.createElement('a'); a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'open EDM Music Maker'; msg.appendChild(a);
+    const a = document.createElement('a'); a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'open ' + APP_NAME; msg.appendChild(a);
     msg.appendChild(document.createTextNode('. Or import a voice memo instead.'));
   } else msg.textContent = r.t;
 }
@@ -3785,7 +3793,7 @@ $('#proj-export').onclick = () => { if (!projName) projName = ($('#proj-name').v
 $('#proj-import').onchange = async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
   try { const o = JSON.parse(await f.text()); if (!o || o.app !== 'edm-music-maker' || !o.state) throw 0; applyProject(o); $('#proj-msg').textContent = `Imported “${o.name || f.name}”.`; }
-  catch (err) { $('#proj-msg').textContent = 'That file is not an EDM Music Maker project.'; }
+  catch (err) { $('#proj-msg').textContent = `That file is not a ${APP_NAME} project.`; }
 };
 /* ---------- Coach dock: keeps the current step visible on every screen ---------- */
 let dockMin = false, lessonSeen = true, io = null;
@@ -4283,7 +4291,7 @@ function seamless(buf, sec, lag = 0) {
 }
 /* 16-bit WAV. Mastered files get dither (hides rounding noise in fades) and title, artist and software tags. */
 function encodeWav(buf, o = {}) {
-  const enc = new TextEncoder(), tags = Object.entries({INAM: o.title, IART: o.artist, ISFT: o.title || o.artist ? 'EDM Music Maker' : ''}).filter(([, v]) => v).map(([k, v]) => { const b = [...enc.encode(v), 0]; if (b.length % 2) b.push(0); return [k, b]; });
+  const enc = new TextEncoder(), tags = Object.entries({INAM: o.title, IART: o.artist, ISFT: o.title || o.artist ? APP_NAME : ''}).filter(([, v]) => v).map(([k, v]) => { const b = [...enc.encode(v), 0]; if (b.length % 2) b.push(0); return [k, b]; });
   const main = new Uint8Array(encodeWavData(buf, o.dither)); if (!tags.length) return main.buffer;
   const size = 4 + tags.reduce((a, [, b]) => a + 8 + b.length, 0), out = new Uint8Array(main.length + 8 + size), dv = new DataView(out.buffer); out.set(main);
   let q = main.length; const put = t => { for (const ch of t) out[q++] = ch.charCodeAt(0); }; put('LIST'); dv.setUint32(q, size, true); q += 4; put('INFO');
@@ -4326,7 +4334,7 @@ function buildMidi(s = state) {
     const out = []; let last = 0; for (const [t, , bytes] of ev) { for (const x of vlq(t - last)) out.push(x); for (const x of bytes) out.push(x); last = t; }
     out.push(0, 0xFF, 0x2F, 0); return [...str('MTrk'), ...u32(out.length), ...out];
   };
-  const tracks = [track('EDM Music Maker', 0, [], true), track('Drums', 9, tr.drums), track('Bass', 0, tr.bass), track('Chords', 1, tr.stab), track('Melody', 2, tr.lead)];
+  const tracks = [track(APP_NAME, 0, [], true), track('Drums', 9, tr.drums), track('Bass', 0, tr.bass), track('Chords', 1, tr.stab), track('Melody', 2, tr.lead)];
   return new Uint8Array([...str('MThd'), 0, 0, 0, 6, 0, 1, 0, tracks.length, 0, TPQ, ...tracks.flat()]);
 }
 /* ---------- Mastering: loudness (ITU-R BS.1770), true peak, and a look-ahead limiter ---------- */
