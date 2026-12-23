@@ -12,13 +12,13 @@ head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
   '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">'
   '<link rel="apple-touch-icon" href="apple-touch-icon.png">'
   '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
-  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="EDM Maker">'
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Beatologist">'
   '<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}</style></head><body>')
 sw_reg = ("<script>if('serviceWorker' in navigator&&location.protocol==='https:'){"
   "let r=!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(r)return;r=true;location.reload()});"
   "addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{}))}</script>")
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(head + src + sw_reg + '</body></html>')
-json.dump({"name": "EDM Music Maker", "short_name": "EDM Maker", "start_url": "./", "scope": "./", "display": "standalone",
+json.dump({"name": "Beatologist", "short_name": "Beatologist", "start_url": "./", "scope": "./", "display": "standalone",
   "orientation": "any", "background_color": "#121417", "theme_color": "#1b1e23",
   "description": "Learn to make electronic music, one step at a time.",
   "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
@@ -37,10 +37,10 @@ self.addEventListener('fetch', e => {{
 }});
 """)
 def icon(size, pad):
-    """The mark: an E made of sequencer steps. Drawn at 4x, then reduced, for clean edges. Same shapes as .mark in src/app.html."""
+    """The mark: sequencer steps. Drawn at 4x, then reduced, for clean edges. Same shapes as .mark in src/app.html."""
     S = size * 4; im = Image.new('RGB', (S, S), (18, 20, 23)); d = ImageDraw.Draw(im); k = S * (1 - 2 * pad) / 34; o = S * pad
-    for x, y, w, c in [(0, 1, 34, (255, 106, 61)), (0, 12.75, 16, (255, 193, 69)), (19, 12.75, 8.5, (243, 245, 247)), (0, 24.5, 34, (37, 205, 184))]:
-        d.rounded_rectangle([o + x * k, o + y * k, o + (x + w) * k, o + (y + 8.5) * k], radius=2.6 * k, fill=c)
+    for x, y, w, h, c in [(2, -1, 23, 6, (255, 106, 61)), (2, 6.5, 8.5, 6, (255, 106, 61)), (23.5, 6.5, 8.5, 6, (255, 193, 69)), (2, 14, 8.5, 6, (255, 193, 69)), (12, 14, 13, 6, (243, 245, 247)), (2, 21.5, 8.5, 6, (37, 205, 184)), (23.5, 21.5, 8.5, 6, (255, 193, 69)), (2, 29, 23, 6, (37, 205, 184))]:
+        d.rounded_rectangle([o + x * k, o + y * k, o + (x + w) * k, o + (y + h) * k], radius=min(2.6, w / 3.2) * k, fill=c)
     return im.resize((size, size), Image.LANCZOS)
 icon(192, .2).save(os.path.join(out, 'icon-192.png')); icon(512, .2).save(os.path.join(out, 'icon-512.png'))
 icon(512, .28).save(os.path.join(out, 'icon-maskable-512.png')); icon(180, .2).save(os.path.join(out, 'apple-touch-icon.png'))

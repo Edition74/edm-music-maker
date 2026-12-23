@@ -37,4 +37,11 @@ for(const t of THEMES){await m.evaluate(t=>document.querySelector(`#skin [data-s
   const r=await m.evaluate(()=>{const s=document.querySelector('.side').getBoundingClientRect();return[document.documentElement.scrollWidth-innerWidth,Math.round(innerHeight-s.bottom),s.height]});if(r[0]>0||r[1]!==0||r[2]>80)ok(false,`${t} phone ${v}: ${r}`)}ok(true,t+' phone: tabs sit at the bottom, nothing overflows')}
 await m.evaluate(()=>scrollTo(0,1e6));await m.waitForTimeout(200);
 ok(await m.evaluate(()=>{const l=document.querySelector('.layout').getBoundingClientRect().bottom,s=document.querySelector('.side').getBoundingClientRect().top;return l<=s}),'the end of the page clears the bottom bar');
+// Version 17: the name Beatologist, with everything saved under the old name still opening.
+const r2=await p.evaluate(()=>({t:document.title,b:document.querySelector('.side .brand b').textContent,old:/EDM Music Maker|EDM Maker/.test(document.documentElement.outerHTML),w:(()=>{const e=document.querySelector('.side .brand b'),r=document.createRange();r.selectNodeContents(e);const q=r.getBoundingClientRect();return q.left>=2&&q.right<=document.querySelector('.side').getBoundingClientRect().right-2})()}));
+ok(r2.t==='Beatologist'&&r2.b==='Beatologist'&&!r2.old,'the new name is everywhere and the old one is gone');ok(r2.w,'the name fits in the side rail');
+const man=JSON.parse(require('fs').readFileSync(path.join(__dirname,'..','docs','manifest.webmanifest'),'utf8'));ok(man.name==='Beatologist'&&man.short_name==='Beatologist','the installed app uses the new name');
+await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(__edm.state));s.bpm=133;window.__old=JSON.stringify({app:'edm-music-maker',v:2,name:'Old track',state:s,takes:[]})});
+const old=await p.evaluate(()=>window.__old);await p.setInputFiles('#proj-import',{name:'old.json',mimeType:'application/json',buffer:Buffer.from(old)});await p.waitForTimeout(400);
+ok(await p.evaluate(()=>__edm.state.bpm)===133,'a project file from before the rename still opens');
 ok(!errs.length,'no page errors '+errs.join());console.log('RESULT:',fail?fail+' FAILED':'ALL PASS');await b.close();process.exit(fail?1:0)})();
