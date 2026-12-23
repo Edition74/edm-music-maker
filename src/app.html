@@ -695,6 +695,15 @@ body:not(.tutor-on) .layout{grid-template-columns:minmax(0, 1fr)}
 .more summary::-webkit-details-marker{display:none}
 .more summary::after{content:"";border:4px solid transparent;border-top-color:currentColor;margin:4px 0 0 8px}
 .menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:290px;max-width:calc(100vw - 32px);background:var(--walnut);border:1px solid var(--wood);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.clear-more .menu{right:auto;left:0;width:300px;padding:8px;gap:2px;max-height:min(70vh, 480px);overflow-y:auto}
+.clear-more summary{min-height:40px;padding:5px 13px;font-size:12.5px}
+.clear-more .lbl{display:block;padding:8px 10px 4px}
+.clear-more .menu button{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--cream);font:inherit;font-size:13.5px;font-weight:600;text-align:left}
+.clear-more .menu button:hover:not(:disabled){background:var(--tint)}
+.clear-more .menu button:disabled{opacity:.45;cursor:default}
+.clear-more .menu i{flex:none;width:5px;height:16px;border-radius:3px;background:var(--c)}
+.clear-more .menu small{margin-left:auto;font-size:12px;font-weight:500;color:var(--cream-dim);text-align:right}
+.clear-more .menu p{margin:4px 0 0;padding:8px 10px 4px;border-top:1px solid var(--wood);font-size:12.5px;line-height:1.45;color:var(--cream-dim)}
 .menu .skin{justify-content:space-between}
 .menu .skin .lbl{display:inline}
 .keysheet{border-top:1px solid var(--wood);padding-top:10px;font-size:12.5px;color:var(--cream-dim)}
@@ -843,7 +852,10 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
   .sec-pick{order:2}
   .sec-parts{order:5}
   #beats.in-song{--rh:35px}
-  .tools{order:3;flex:1 1 100%}
+  .tools{order:3;flex:1 1 0}
+  .clear-more{order:3;flex:none}
+  .clear-more summary{padding-inline:10px}
+  .clear-more .menu{left:auto;right:0}
   .tool-note{order:3;flex:1 1 100%;margin:0}
   .rack{order:4}
   .seq-empty{order:5}
@@ -1270,6 +1282,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
         <div class="ideas-top">
           <div class="seg tools" id="step-tool" role="group" aria-label="What a click on a step changes">
             <button data-tool="" aria-pressed="true" title="Click a step to switch it on or off. Drag to paint a run of steps.">Steps</button><button data-tool="acc" id="accent" aria-pressed="false" title="Click a lit step for louder, softer, then normal">Velocity</button><button data-tool="rep" aria-pressed="false" title="Click a lit step to split it into 2, 3 or 4 fast hits">Repeat</button><button data-tool="odds" aria-pressed="false" title="Click a lit step so it only plays some of the time">Chance</button></div>
+          <details class="more clear-more" id="clear-more"><summary class="btn">Clear</summary><div class="menu" id="clear-menu"></div></details>
           <span class="keysel"><span class="lbl">Key</span><select id="key-root" class="sel key-root" aria-label="Key"></select><select id="key-scale" class="sel key-scale" aria-label="Scale"></select></span>
           <span class="ideas-tabs" role="group" aria-label="Idea helper"><span class="lbl">Ideas</span><button class="chip" data-idea="chords" aria-expanded="false" style="--c:var(--stab)">Chords</button><button class="chip" data-idea="bass" aria-expanded="false" style="--c:var(--bass)">Bass</button><button class="chip" data-idea="drums" aria-expanded="false" style="--c:var(--kick)">Drums</button><button class="chip" data-idea="lead" aria-expanded="false" style="--c:var(--lead)">Melody</button></span></div>
         <p class="note tool-note" id="tool-note" hidden></p>
@@ -1376,7 +1389,7 @@ body:not([data-show="all"]) .roll > .grid:first-child{display:none}
         </div>
         <div class="vox-knobs" id="vox-knobs"></div>
         <div id="takes-wrap" hidden><h3 class="lib-h">Your takes</h3><ul class="takes" id="takes"></ul></div>
-        <p class="build-foot" id="build-foot">App version 19 (23 Dec 2026)</p>
+        <p class="build-foot" id="build-foot">App version 20 (23 Dec 2026)</p>
       </section>
     </div>
     <div class="lower" data-pane="sound mix">
@@ -2541,9 +2554,10 @@ const FOLD_KEY = 'edm-maker-fold';
 function setFold(on, save) { document.body.classList.toggle('seq-folded', on); const b = $('#seq-fold'); b.textContent = on ? 'Show sequencer' : 'Hide sequencer'; b.setAttribute('aria-expanded', !on); if (save) { try { localStorage.setItem(FOLD_KEY, on ? '1' : '0'); } catch (e) {} } }
 $('#seq-fold').onclick = () => setFold(!document.body.classList.contains('seq-folded'), true);
 { let v = ''; try { v = localStorage.getItem(FOLD_KEY); } catch (e) {} setFold(v === '1'); }
-/* The More menu closes when you pick something or click away. */
-document.addEventListener('click', e => { const m = $('#more'); if (m.open && (!m.contains(e.target) || e.target.closest('.menu > .btn'))) m.open = false; });
-document.addEventListener('keydown', e => { const m = $('#more'); if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+/* The More and Clear menus close when you pick something, click away or press Escape. */
+const MENUS = [$('#more'), $('#clear-more')];
+document.addEventListener('click', e => { for (const m of MENUS) if (m.open && (!m.contains(e.target) || e.target.closest('.menu > button'))) m.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const m of MENUS) if (m.open) { m.open = false; m.querySelector('summary').focus(); } });
 function audition(id) {
   ensureAudio(); rt.ctx.resume();
   const t = rt.ctx.currentTime + .01, e = rt.engine;
@@ -3142,7 +3156,7 @@ function isEmpty(k) {
   if (k === 'vocal') return !state.vox.clipOn && !p.vocal.some(v => v >= 0);
   return !p[k].some(v => v >= 0);
 }
-function refreshClear() { document.querySelectorAll('.clr[data-clear]').forEach(b => b.disabled = isEmpty(b.dataset.clear)); const all = ['drums', 'bass', 'stab', 'lead', 'vocal'].every(isEmpty); $('#clear').disabled = all; renderVocalState(); }
+function refreshClear() { document.querySelectorAll('.clr[data-clear]').forEach(b => b.disabled = isEmpty(b.dataset.clear)); const all = ['drums', 'bass', 'stab', 'lead', 'vocal'].every(isEmpty); $('#clear').disabled = all; renderVocalState(); if ($('#clear-more').open) renderClear(); }
 function clearPart(keys, label, resetLesson) {
   const before = JSON.stringify(state);
   keys.forEach(k => EMPTY[k]());
@@ -4175,6 +4189,70 @@ $('#sec-lanes').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ch) { state.mix[b.dataset.ch][b.dataset.k] = !state.mix[b.dataset.ch][b.dataset.k]; changed(); return; }
   rt.sel = {kind: 'clip', id: b.dataset.clip}; goPane('song'); renderSong(); $('#insp').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+};
+
+/* ---------- The Clear menu ----------
+   In Song mode it clears the section on show, and only that section. Sections often share a pattern, so a section
+   gets its own copy before any steps are cleared. In Loop mode it clears the pattern itself. */
+const patHas = (p, k) => partNotes(p, k).some(q => q.some(v => v === true || (typeof v === 'number' && v >= 0)));
+/* A vocal take in Clip mode is not made of steps. It plays wherever the Vocal part is on. */
+const clipVocal = x => state.vox.mode === 'clip' && state.vox.clipOn && x.layers.vocal;
+function clearInfo(x) {
+  const p = state.patterns[x.pat] || P(), st = secStarts()[state.song.sections.indexOf(x)], end = st + x.bars;
+  const parts = Object.fromEntries(PARTS.map(k => [k, patHas(p, k) || (k === 'vocal' && clipVocal(x))]));
+  const clips = state.song.clips.filter(c => c.bar >= st && c.bar < end);
+  return {p, parts, clips, end, spill: clipsIn(st, x.bars).length > clips.length, fx: Object.keys(FX_INFO).filter(f => x.fx[f])};
+}
+/* Where a section's own copy of its pattern can go: a new slot, or a pattern that is empty and not in the song. -1 if all are in use. */
+const freePat = () => state.patterns.length < MAX_PATS ? state.patterns.length : state.patterns.findIndex((p, k) => !usesOf(k) && !PARTS.some(q => patHas(p, q)));
+/* Empty some parts of one section. Returns what happened: 'own' (it now has its own pattern), 'off' (no pattern was free) or ''. */
+function clearSteps(x, keys) {
+  if (keys.includes('vocal') && clipVocal(x)) x.layers.vocal = false;
+  const from = state.patterns[x.pat]; keys = keys.filter(k => patHas(from, k)); if (!keys.length) return '';
+  let how = '';
+  if (usesOf(x.pat) > 1) {
+    const k = freePat();
+    if (k < 0) { for (const q of keys) for (const l of q === 'drums' ? ['kick', 'drums'] : [q]) x.layers[l] = false; return 'off'; }
+    state.patterns[k] = normPattern(JSON.parse(JSON.stringify(from)), k); x.pat = k; how = 'own';
+  }
+  for (const k of keys) clearLane(state.patterns[x.pat], k);
+  return how;
+}
+function clearSection(x, what) {
+  const T = SEC_TYPES[x.type].name, c = clearInfo(x), all = what === 'all', others = usesOf(x.pat) - 1, was = c.p.name, page = rt.page;
+  history_.commit();
+  const how = all ? clearSteps(x, PARTS) : PARTS.includes(what) ? clearSteps(x, [what]) : '';
+  if (all || what === 'fx') for (const f of Object.keys(x.fx)) x.fx[f] = false;
+  if (all || what === 'clips') { state.song.clips = state.song.clips.filter(q => !c.clips.includes(q)); if (c.clips.some(q => q.id === rt.sel.id)) rt.sel = {kind: 'sec', id: x.id}; }
+  showSection(x.id); rt.page = page; changed();
+  const rest = `the other ${others > 1 ? others + ' sections' : 'section'} using ${was} ${others > 1 ? 'are' : 'is'} unchanged`;
+  const msg = [`${all ? T : `${CLEAR_NAME[what] || (what === 'fx' ? 'Effects' : 'Recordings')} in this ${T}`} cleared.`];
+  if (how === 'own') msg.push(`It has its own pattern ${P().name} now, so ${rest}.`);
+  if (how === 'off') msg.push(`All ${MAX_PATS} patterns are in use, so the parts were switched off here and ${rest}.`);
+  if (c.spill && (all || what === 'clips')) msg.push('A recording that starts in an earlier section still plays here.');
+  undoToast(msg.join(' '));
+}
+let clearSec = '';
+function renderClear() {
+  const x = state.song.sections.find(q => q.id === clearSec), n = usesOf(state.cur), item = (v, name, has, note = '', c = '') => `<button data-v="${v}"${has ? '' : ' disabled'}>${c ? `<i style="--c:${c}"></i>` : ''}<span>${name}</span><small>${has ? note : 'empty'}</small></button>`;
+  const COL = {drums: 'var(--kick)', bass: 'var(--bass)', stab: 'var(--stab)', lead: 'var(--lead)', vocal: 'var(--vox)'}, box = $('#clear-menu');
+  if (x) {
+    const T = SEC_TYPES[x.type].name, c = clearInfo(x), k = c.clips.length, over = c.clips.some(q => q.bar + clipBarsOf(q) > c.end), any = PARTS.some(q => c.parts[q]);
+    box.innerHTML = `<span class="lbl">Clear in this ${T}</span>` + item('all', `Whole ${T}`, any || k || c.fx.length, 'steps, recordings, effects') + PARTS.map(q => item(q, CLEAR_NAME[q], c.parts[q], '', COL[q])).join('')
+      + item('clips', 'Recordings', k, k, 'var(--vox)') + item('fx', 'Effects', c.fx.length, c.fx.length, 'var(--cream-dim)')
+      + `<p>Only this ${T} changes.${over ? ' A recording that starts here runs on into the next section, and clearing removes all of it.' : ''}</p>`;
+  } else {
+    const parts = PARTS.map(k => [k, !isEmpty(k)]);
+    box.innerHTML = `<span class="lbl">Clear in pattern ${P().name}</span>` + item('all', `Whole pattern ${P().name}`, parts.some(q => q[1]), 'every part') + parts.map(([k, has]) => item(k, CLEAR_NAME[k], has, '', COL[k])).join('')
+      + (n ? `<p>${n > 1 ? `${n} song sections play` : 'One song section plays'} pattern ${P().name}, so ${n > 1 ? 'they change' : 'it changes'} too. To clear one section only, pick it above the grid first.</p>` : '');
+  }
+}
+// On the click, not on the toggle event, which comes late enough to show the last menu for a moment.
+$('#clear-more summary').onclick = () => { if ($('#clear-more').open) return; holdView(); const x = viewSection(); clearSec = x ? x.id : ''; renderClear(); };
+$('#clear-menu').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const v = b.dataset.v, x = state.song.sections.find(q => q.id === clearSec);
+  if (x) { clearSection(x, v); return; }
+  history_.commit(); for (const k of v === 'all' ? PARTS : [v]) EMPTY[k](); changed(); undoToast(`${v === 'all' ? `Pattern ${P().name}` : `${CLEAR_NAME[v]} in pattern ${P().name}`} cleared`);
 };
 
 /* ---------- Transport: Loop or Song, live recording, metronome, position ---------- */
